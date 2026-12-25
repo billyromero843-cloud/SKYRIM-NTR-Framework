@@ -1,4 +1,5 @@
 //! Validation and atomic registration of declarative content packages.
+pub mod diagnostics;
 mod story;
 use framework_api::{
     API_VERSION, TextRef,
@@ -79,10 +80,29 @@ pub enum PackageError {
 
 /// Reads and validates only manifest metadata, not the referenced resources.
 pub fn load_manifest(root: impl AsRef<Path>) -> Result<PackageManifest, PackageError> {
-    parse_manifest(&read_resource(
-        &root.as_ref().canonicalize()?,
-        "manifest.json",
-    )?)
+    let root = root.as_ref().canonicalize()?;
+    let mut m = parse_manifest(&read_resource(&root, "manifest.json")?)?;
+    if m.chapters.len() > 32 {
+        return Err(PackageError::Reference("too many chapters".into()));
+    }
+    for path in &m.chapters {
+        let part: framework_api::quest::Quest = serde_json::from_str(&read_resource(&root, path)?)?;
+        let q = m.quest.get_or_insert_default();
+        if part.variables.keys().any(|k| q.variables.contains_key(k))
+            || part.roles.keys().any(|k| q.roles.contains_key(k))
+            || part.objectives.keys().any(|k| q.objectives.contains_key(k))
+        {
+            return Err(PackageError::Reference(format!(
+                "duplicate chapter definition in {path}"
+            )));
+        }
+        q.variables.extend(part.variables);
+        q.roles.extend(part.roles);
+        q.objectives.extend(part.objectives);
+        q.panels.extend(part.panels);
+        q.rules.extend(part.rules);
+    }
+    Ok(m)
 }
 
 /// Validates all package data before registering any of it.
@@ -125,6 +145,18 @@ pub(crate) fn register_package(
         })
     };
     let mut catalogs = BTreeMap::new();
+    for (tag, strings) in &manifest.texts {
+        catalogs.insert(
+            tag.clone(),
+            framework_api::locale::LocaleCatalog {
+                meta: framework_api::locale::LocaleMeta {
+                    locale: tag.clone(),
+                    schema_version: 1,
+                },
+                strings: strings.clone(),
+            },
+        );
+    }
     for (tag, path) in &manifest.locales {
         resource(
             path,
@@ -206,6 +238,32 @@ pub(crate) fn register_package(
             })(),
         )?;
     }
+    let quest_npc = |id: &str| {
+        manifest.quest.is_some()
+            && crate::quest::ident(id)
+            && matches!(resources.get(&format!("{}:{id}",manifest.id)),Some(ResourceDefinition::Npc(n)) if n.lifetime==framework_api::resource::Lifetime::Persistent && !n.recreate_if_missing)
+    };
+    if let Some(q) = &manifest.quest {
+        for (role, r) in &q.roles {
+            if let Some(id) = &r.npc
+                && !quest_npc(id)
+                && !matches!(resources.get(&format!("{}:{id}",manifest.id)),Some(ResourceDefinition::Npc(n)) if n.lifetime==framework_api::resource::Lifetime::Scene)
+            {
+                return Err(PackageError::Reference(format!(
+                    "invalid local NPC {id} for role {role}"
+                )));
+            }
+        }
+        for e in q.rules.iter().flat_map(|r| &r.effects) {
+            if let framework_api::quest::Effect::DismissNpc(id) = e
+                && !quest_npc(id)
+            {
+                return Err(PackageError::Reference(format!(
+                    "unknown persistent quest NPC {id}"
+                )));
+            }
+        }
+    }
     let mut graphs = BTreeMap::new();
     for path in &manifest.graphs {
         resource(
@@ -239,6 +297,9 @@ pub(crate) fn register_package(
                                 .iter()
                                 .try_for_each(|choice| validate_text(&choice.text))
                         })(),
+                        AtomicAction::QuestNpc { id, .. } if !quest_npc(id) => Err(
+                            PackageError::Reference(format!("unknown persistent quest NPC {id}")),
+                        ),
                         AtomicAction::PlaceResource { definition, .. } => {
                             if id_owner(definition).is_some_and(|owner| {
                                 can_reference(owner)
@@ -329,6 +390,57 @@ pub(crate) fn register_package(
         },
         validate_text,
     )?;
+    for node in graphs.values().flat_map(|g| &g.nodes) {
+        if let AtomicAction::QuestSignal { signal } = &node.action
+            && (!crate::quest::ident(signal)
+                || !manifest
+                    .quest
+                    .as_ref()
+                    .is_some_and(|q| q.rules.iter().any(|r| r.on == format!("signal.{signal}"))))
+        {
+            return Err(PackageError::Reference(format!(
+                "missing scene signal handler: {signal}"
+            )));
+        }
+    }
+    if let Some(q) = &manifest.quest {
+        let mut program = crate::quest::Program::compile(
+            q.clone(),
+            &|k| default_catalog.strings.contains_key(k),
+            &|g| graphs.contains_key(&format!("{}:{g}", manifest.id)),
+        )
+        .map_err(PackageError::Reference)?;
+        for node in graphs.values().flat_map(|g| &g.nodes) {
+            match &node.action {
+                AtomicAction::Branch { predicate, .. }
+                | AtomicAction::WaitUntil { predicate, .. } => {
+                    if let Some(source) = predicate.strip_prefix("quest:") {
+                        program
+                            .add_condition(source)
+                            .map_err(PackageError::Reference)?;
+                    }
+                }
+                AtomicAction::BindActor {
+                    reference: Some(r), ..
+                } => {
+                    if let Some(id) = r.strip_prefix("role:")
+                        && !q
+                            .roles
+                            .get(id)
+                            .is_some_and(|r| r.identity.is_none() || r.npc.is_some())
+                    {
+                        return Err(PackageError::Reference(format!("unknown scene actor {id}")));
+                    }
+                }
+                _ => {}
+            }
+        }
+        runtime
+            .quests
+            .insert(manifest.id.clone(), std::sync::Arc::new(program));
+    } else {
+        runtime.quests.remove(&manifest.id);
+    }
     runtime
         .definitions
         .retain(|id, _| id_owner(id) != Some(&manifest.id));
@@ -402,6 +514,30 @@ fn validate_state_key(key: &str) -> Result<(), PackageError> {
     }
 }
 
+fn manifest_field(k: &str) -> bool {
+    matches!(
+        k,
+        "id" | "version"
+            | "schemaVersion"
+            | "frameworkApi"
+            | "defaultLocale"
+            | "title"
+            | "description"
+            | "author"
+            | "dependencies"
+            | "definitions"
+            | "resources"
+            | "graphs"
+            | "locales"
+            | "hooks"
+            | "triggers"
+            | "story"
+            | "quest"
+            | "texts"
+            | "chapters"
+    )
+}
+
 pub fn parse_manifest(json: &str) -> Result<PackageManifest, PackageError> {
     let manifest: PackageManifest = serde_json::from_str(json)?;
     if !matches!(manifest.schema_version, 1 | PACKAGE_SCHEMA_VERSION) {
@@ -409,26 +545,7 @@ pub fn parse_manifest(json: &str) -> Result<PackageManifest, PackageError> {
     }
     if manifest.schema_version == 2 {
         let raw: serde_json::Map<String, serde_json::Value> = serde_json::from_str(json)?;
-        if let Some(k) = raw.keys().find(|k| {
-            !matches!(
-                k.as_str(),
-                "id" | "version"
-                    | "schemaVersion"
-                    | "frameworkApi"
-                    | "defaultLocale"
-                    | "title"
-                    | "description"
-                    | "author"
-                    | "dependencies"
-                    | "definitions"
-                    | "resources"
-                    | "graphs"
-                    | "locales"
-                    | "hooks"
-                    | "triggers"
-                    | "story"
-            )
-        }) {
+        if let Some(k) = raw.keys().find(|k| !manifest_field(k)) {
             return Err(PackageError::Reference(format!(
                 "unknown manifest field {k}"
             )));
@@ -447,11 +564,18 @@ pub fn parse_manifest(json: &str) -> Result<PackageManifest, PackageError> {
         .get("story")
         .is_some();
     let compatible = requirement.matches(&Version::parse(api).expect("API_VERSION is SemVer"))
+        || (manifest.schema_version == 2 && requirement.matches(&Version::new(0, 4, 0)))
         || (manifest.schema_version == 2 && requirement.matches(&Version::new(0, 3, 0)))
         || (manifest.schema_version == 2
             && !has_story
             && requirement.matches(&Version::new(0, 2, 0)));
-    if !compatible || (has_story && manifest.schema_version != 2) {
+    let extended =
+        manifest.quest.is_some() || !manifest.chapters.is_empty() || !manifest.texts.is_empty();
+    if !compatible
+        || (has_story && manifest.schema_version != 2)
+        || (extended
+            && (manifest.schema_version != 2 || !requirement.matches(&Version::new(0, 5, 0))))
+    {
         return Err(PackageError::IncompatibleApi(manifest.framework_api));
     }
     let mut dependencies = BTreeSet::new();
@@ -466,7 +590,12 @@ pub fn parse_manifest(json: &str) -> Result<PackageManifest, PackageError> {
         }
     }
     if manifest.default_locale.is_empty()
-        || !manifest.locales.contains_key(&manifest.default_locale)
+        || !(manifest.locales.contains_key(&manifest.default_locale)
+            || manifest.texts.contains_key(&manifest.default_locale))
+        || manifest
+            .texts
+            .keys()
+            .any(|k| manifest.locales.contains_key(k))
     {
         return Err(PackageError::DefaultLocale(manifest.default_locale));
     }
@@ -476,22 +605,27 @@ pub fn parse_manifest(json: &str) -> Result<PackageManifest, PackageError> {
         .iter()
         .chain(&manifest.graphs)
         .chain(&manifest.resources)
+        .chain(&manifest.chapters)
         .chain(manifest.locales.values())
     {
         // Validate portable relative paths before any future resource access.
         if (manifest.schema_version == 2 && !paths.insert(relative.to_ascii_lowercase()))
-            || relative.contains([':', '\\', '\0'])
-            || relative
-                .split('/')
-                .any(|part| matches!(part, "" | "." | ".."))
-            || !Path::new(relative)
-                .components()
-                .all(|part| matches!(part, Component::Normal(_)))
+            || !portable_path(relative)
         {
             return Err(PackageError::InvalidPath(relative.clone()));
         }
     }
     Ok(manifest)
+}
+
+fn portable_path(relative: &str) -> bool {
+    !relative.contains([':', '\\', '\0'])
+        && !relative
+            .split('/')
+            .any(|part| matches!(part, "" | "." | ".."))
+        && Path::new(relative)
+            .components()
+            .all(|part| matches!(part, Component::Normal(_)))
 }
 
 fn parse_requirement(value: &str) -> Result<VersionReq, PackageError> {

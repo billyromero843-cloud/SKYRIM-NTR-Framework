@@ -1,0 +1,128 @@
+{
+  "id": "ntr.inn.night:investigateScene",
+  "entry": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "invest1"
+          },
+          "choices": [
+            {
+              "id": "search",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnSearchRoom"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "hair",
+      "on_error": "cancel"
+    },
+    {
+      "id": "hair",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "invest2"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "letter",
+      "on_error": "cancel"
+    },
+    {
+      "id": "letter",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "invest3"
+          },
+          "choices": [
+            {
+              "id": "read",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnReadLetter"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "content",
+      "on_error": "cancel"
+    },
+    {
+      "id": "content",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "invest4"
+          },
+          "choices": [
+            {
+              "id": "done",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnKeepEvidence"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "end",
+      "on_error": "cancel"
+    },
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}},
+    {
+      "id": "end",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "found"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "id": "ntr.inn.night",
+  "version": "1.2.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.4.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "ntr.inn.night",
+    "key": "title"
+  },
+  "author": "NTR Pack Author",
+  "description": {
+    "owner": "ntr.inn.night",
+    "key": "desc"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json",
+    "en-US": "en-US.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "resources": ["resources.json"],
+  "graphs": [
+    "discover.json",
+    "confront.json",
+    "trustPath.json",
+    "pressPath.json",
+    "investigate.json",
+    "meeting.json",
+    "departure.json",
+    "aftermath.json"
+  ],
+  "story": {
+    "progress": [
+      "ntr.inn.night:discover",
+      "ntr.inn.night:confront",
+      "ntr.inn.night:investigate"
+    ],
+    "endings": [
+      "ntr.inn.night:trustReturn",
+      "ntr.inn.night:pressReturn",
+      "ntr.inn.night:departure",
+      "ntr.inn.night:aftermath"
+    ],
+    "records": {
+      "ntr.inn.night:scent": {
+        "kind": "evidence",
+        "confidence": 75,
+        "labels": {
+          "read": "scentLabel"
+        }
+      },
+      "ntr.inn.night:hair": {
+        "kind": "evidence",
+        "confidence": 85,
+        "labels": {
+          "found": "hairLabel"
+        }
+      },
+      "ntr.inn.night:letter": {
+        "kind": "evidence",
+        "confidence": 90,
+        "labels": {
+          "read": "letterLabel"
+        }
+      },
+      "ntr.inn.night:truth": {
+        "kind": "fact"
+      },
+      "ntr.inn.night:belief": {
+        "kind": "belief"
+      },
+      "ntr.inn.night:promise": {
+        "kind": "promise",
+        "labels": {
+          "pending": "promisePending",
+          "kept": "promiseKept",
+          "broken": "promiseBroken"
+        }
+      },
+      "ntr.inn.night:guilt": {
+        "kind": "mood",
+        "ttlHours": 36,
+        "intensity": 65
+      },
+      "ntr.inn.night:memory": {
+        "kind": "memory"
+      },
+      "ntr.inn.night:affairStage": {
+        "kind": "fact"
+      }
+    },
+    "rules": {
+      "ntr.inn.night:discover": {
+        "action": "discover",
+        "requires": {
+          "not": {
+            "completed": "ntr.inn.night:discover"
+          }
+        },
+        "outcomes": {
+          "done": [
+            {
+              "key": "ntr.inn.night:scent",
+              "value": "read"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "just_drink"
+            },
+            {
+              "key": "ntr.inn.night:affairStage",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:confront": {
+        "action": "confront",
+        "interaction": "title",
+        "requires": {
+          "all": [
+            {
+              "evidence": {
+                "key": "ntr.inn.night:scent",
+                "min": 60
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:confront"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "trust": [
+            {
+              "key": "ntr.inn.night:promise",
+              "value": "pending"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "trusting"
+            }
+          ],
+          "press": [
+            {
+              "key": "ntr.inn.night:guilt",
+              "value": "upset"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "hiding"
+            }
+          ],
+          "investigate": [
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "suspicious"
+            },
+            {
+              "key": "ntr.inn.night:affairStage",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:trustReturn": {
+        "action": "trustReturn",
+        "requires": {
+          "all": [
+            {
+              "state": {
+                "key": "ntr.inn.night:promise",
+                "value": "pending"
+              }
+            },
+            {
+              "after": {
+                "key": "ntr.inn.night:promise",
+                "hours": 3
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:trustReturn"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "accept": [
+            {
+              "key": "ntr.inn.night:promise",
+              "value": "kept"
+            },
+            {
+              "key": "ntr.inn.night:truth",
+              "value": "old_friend"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "honest"
+            }
+          ],
+          "doubt": [
+            {
+              "key": "ntr.inn.night:promise",
+              "value": "broken"
+            },
+            {
+              "key": "ntr.inn.night:guilt",
+              "value": "deeper"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "lying"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:pressReturn": {
+        "action": "pressReturn",
+        "requires": {
+          "all": [
+            {
+              "result": {
+                "event": "ntr.inn.night:confront",
+                "value": "press"
+              }
+            },
+            {
+              "after": {
+                "key": "ntr.inn.night:belief",
+                "hours": 18
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:pressReturn"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "done": [
+            {
+              "key": "ntr.inn.night:truth",
+              "value": "partial"
+            },
+            {
+              "key": "ntr.inn.night:memory",
+              "value": "affair_hint"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "caught_half"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:investigate": {
+        "action": "investigate",
+        "interaction": "title",
+        "requires": {
+          "all": [
+            {
+              "result": {
+                "event": "ntr.inn.night:confront",
+                "value": "investigate"
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:investigate"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "found": [
+            {
+              "key": "ntr.inn.night:hair",
+              "value": "found"
+            },
+            {
+              "key": "ntr.inn.night:letter",
+              "value": "read"
+            },
+            {
+              "key": "ntr.inn.night:affairStage",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:meeting": {
+        "action": "meeting",
+        "requires": {
+          "all": [
+            {
+              "evidence": {
+                "key": "ntr.inn.night:letter",
+                "min": 80
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:meeting"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "watch": [
+            {
+              "key": "ntr.inn.night:truth",
+              "value": "witnessed"
+            },
+            {
+              "key": "ntr.inn.night:memory",
+              "value": "caught_in_act"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "exposed"
+            }
+          ],
+          "interrupt": [
+            {
+              "key": "ntr.inn.night:truth",
+              "value": "interrupted"
+            },
+            {
+              "key": "ntr.inn.night:memory",
+              "value": "caught_interrupt"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "exposed"
+            }
+          ],
+          "leave": [
+            {
+              "key": "ntr.inn.night:truth",
+              "value": "left"
+            },
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "silent_know"
+            }
+          ]
+        }
+      },
+      "ntr.inn.night:departure": {
+        "action": "departure",
+        "requires": {"result":{"event":"ntr.inn.night:meeting","value":"leave"}},
+        "outcomes": {"close":[{"key":"ntr.inn.night:memory","value":"walked_away"}]}
+      },
+      "ntr.inn.night:aftermath": {
+        "action": "aftermath",
+        "requires": {
+          "all": [
+            {
+              "any": [
+                {
+                  "result": {
+                    "event": "ntr.inn.night:meeting",
+                    "value": "watch"
+                  }
+                },
+                {
+                  "result": {
+                    "event": "ntr.inn.night:meeting",
+                    "value": "interrupt"
+                  }
+                }
+              ]
+            },
+            {
+              "after": {
+                "key": "ntr.inn.night:memory",
+                "hours": 2
+              }
+            },
+            {
+              "not": {
+                "completed": "ntr.inn.night:aftermath"
+              }
+            }
+          ]
+        },
+        "outcomes": {
+          "forgive": [
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "forgiven"
+            }
+          ],
+          "break": [
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "broken"
+            },
+            {
+              "key": "ntr.inn.night:memory",
+              "value": "relationship_end"
+            }
+          ],
+          "silent": [
+            {
+              "key": "ntr.inn.night:belief",
+              "value": "cold"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

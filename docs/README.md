@@ -1,10 +1,12 @@
 # NTR Framework｜设计基线与源码审查
 
-**当前版本 / Current release: 0.4.0-alpha10** · Skyrim SE 1.5.97 · SKSE 2.0.20 · Magelight UI API v4
+**公开测试 / Public Alpha: 0.5.0-alpha7** · Skyrim SE 1.5.97 · SKSE 2.0.20 · Magelight UI API v4
+
+[安装、升级、卸载 / Player guide](public/README.md) · [编辑器教程](../Editor-Tutorial/README.md) · [Editor tutorial](../Editor-Tutorial/README.en.md) · [目录结构 / Pack layout](author/Pack-Layout.md)
 
 [双语作者手册 / Author handbook](author/README.md) · [API 0.4](author/API-0.4.md) · [字段速查 / Field reference](author/API-Reference.md) · [白漫城的来信 / Letters from Whiterun](author/Letters.md) · [一键测试 / Testing](author/Testing.md) · [实机验收 / In-game verification](09-diagnostics.md)
 
-框架支持包格式 1、2。新包使用格式 2 和 `frameworkApi:"^0.4.0"`。下方 01–05 与 [0.2.0 运行说明](06-runtime.md) 保留历史设计。 / Schemas 1 and 2 are supported. Use schema 2 and `frameworkApi:"^0.4.0"` for new packs. Chapters 01–05 and the 0.2.0 setup notes document earlier designs.
+新任务使用格式 2 和 `frameworkApi:"^0.5.0"`。见 [0.5 任务指南 / Quest guide](author/API-0.5.md)。下方 01–05 与 [0.2.0 运行说明](06-runtime.md) 保留历史设计。 / Schemas 1 and 2 are supported. Use schema 2 and `frameworkApi:"^0.5.0"` for new packs. Chapters 01–05 and the 0.2.0 setup notes document earlier designs.
 
 | 阅读顺序 | 解决的问题 |
 |---|---|

@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "ntr.inn.night:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:discover",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:discoverScene",
+      "outcomes": {
+        "later": {"retryHours": 1},
+        "done": {}
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:confront",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:confrontScene",
+      "outcomes": {
+        "trust": {
+          "decision": "trust"
+        },
+        "press": {
+          "decision": "press"
+        },
+        "investigate": {
+          "decision": "investigate"
+        },
+        "cancel": {
+          "retryHours": 1
+        }
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:trustReturn",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:trustPath",
+      "outcomes": {
+        "cancel": {"retryHours": 1},
+        "accept": {
+          "decision": "accept",
+          "knowledge": "confirmed"
+        },
+        "doubt": {
+          "decision": "doubt"
+        }
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:pressReturn",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:pressPath",
+      "outcomes": {
+        "cancel": {"retryHours": 1},
+        "done": {
+          "knowledge": "confirmed"
+        }
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:investigate",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:investigateScene",
+      "outcomes": {
+        "cancel": {"retryHours": 1},
+        "found": {
+          "knowledge": "confirmed"
+        }
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:meeting",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "significant",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:meetingScene",
+      "outcomes": {
+        "cancel": {"retryHours": 1},
+        "watch": {
+          "decision": "watch",
+          "knowledge": "confirmed"
+        },
+        "interrupt": {
+          "decision": "interrupt",
+          "knowledge": "confirmed"
+        },
+        "leave": {
+          "decision": "leave"
+        }
+      }
+    },
+    {
+      "type":"scriptedEvent",
+      "id":"ntr.inn.night:departure",
+      "eligibility":"ntr.inn.night:eligible",
+      "category":"social",
+      "importance":"significant",
+      "oncePerActor":true,
+      "when":"player",
+      "graph":"ntr.inn.night:departureScene",
+      "outcomes":{"close":{}, "cancel":{"retryHours":1}}
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "ntr.inn.night:aftermath",
+      "eligibility": "ntr.inn.night:eligible",
+      "category": "social",
+      "importance": "milestone",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "ntr.inn.night:aftermathScene",
+      "outcomes": {
+        "cancel": {"retryHours": 1},
+        "forgive": {
+          "decision": "forgive"
+        },
+        "break": {
+          "decision": "break"
+        },
+        "silent": {
+          "decision": "silent"
+        }
+      }
+    }
+  ]
+}

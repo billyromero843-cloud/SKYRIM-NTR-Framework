@@ -1,0 +1,32 @@
+{
+  "id":"demo.crossroads","schemaVersion":2,"version":"1.0.0","frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"demo.crossroads","key":"title"},
+  "texts":{
+    "zh-CN":{"title":"岔路口","start":"决定走哪条路","ask":"要从山脊走吗？","yes":"上山","no":"沿河","hill":"山顶的烽火亮了。","river":"河岸上留着新鲜脚印。","end":"已记下路线。"},
+    "en-US":{"title":"Crossroads","start":"Choose a route","ask":"Take the ridge?","yes":"Climb","no":"Follow the river","hill":"A beacon burns on the hill.","river":"Fresh tracks line the bank.","end":"Route recorded."}
+  },
+  "quest":{"variables":{"ridge":{"initial":false},"visits":{"initial":0}},
+    "panels":[{"label":"start","action":"walk"}],
+    "rules":[{"on":"action.walk","do":[{"scene":"route"}]},{"on":"scene.route.done","do":[{"log":"end"}]}]},
+  "scenes":{
+    "route":[
+      {"kind":"waitExpr","expression":"!world.combat","hours":1},
+      {"kind":"choice","prompt":"ask","yes":"yes","no":"no","to":"bank"},
+      {"kind":"assign","variable":"ridge","expression":"true"},
+      {"kind":"jump","to":"report"},
+      {"kind":"mark","label":"bank"},
+      {"kind":"assign","variable":"ridge","expression":"false"},
+      {"kind":"mark","label":"report"},
+      {"kind":"call","scene":"describe"},
+      {"kind":"assign","variable":"visits","expression":"visits + 1"}
+    ],
+    "describe":[
+      {"kind":"when","expression":"ridge","to":"low"},
+      {"kind":"dialogue","actor":"player","text":"hill","seconds":3},
+      {"kind":"jump","to":"end"},
+      {"kind":"mark","label":"low"},
+      {"kind":"dialogue","actor":"player","text":"river","seconds":3},
+      {"kind":"mark","label":"end"}
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "ntr.inn.night:pressPath",
+  "entry": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "press1"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "admit",
+      "on_error": "cancel"
+    },
+    {
+      "id": "admit",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "press2"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "final",
+      "on_error": "cancel"
+    },
+    {
+      "id": "final",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "press3"
+          },
+          "choices": [
+            {
+              "id": "done",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnUnderstood"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "end",
+      "on_error": "cancel"
+    },
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}},
+    {
+      "id": "end",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "done"
+        }
+      }
+    }
+  ]
+}

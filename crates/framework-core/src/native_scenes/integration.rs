@@ -4,6 +4,321 @@ use super::*;
 use crate::simulation::Strength;
 
 const KEY: &str = "skyrim.esm:000010";
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_rally() {
+    use std::cell::Cell;
+    thread_local! {
+        static NPC:Cell<u32>=const{Cell::new(0xff000000)};
+        static MODE:Cell<&'static str>=const{Cell::new("")};
+    }
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        let ok = unsafe { shop_host(cmd, a, b, t, d) };
+        match cmd {
+            2 => {
+                NPC.set(NPC.get() + 1);
+                NPC.get()
+            }
+            21 if MODE.get() == "off" => 0,
+            19 if MODE.get() == "reject" && a == 0xff000002 => 0,
+            _ => ok,
+        }
+    }
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    let event = |w: &mut NativeScenes, id: &str, status: &str| {
+        w.travel_event(
+            json!({"operation":id,"status":status})
+                .to_string()
+                .as_bytes(),
+        )
+    };
+    for mode in [
+        "yes", "no", "stuck", "timeout", "reject", "off", "reload", "cancel", "deadline",
+    ] {
+        NPC.set(0xff000000);
+        MODE.set(mode);
+        let mut w = NativeScenes::default();
+        let errors = w.configure(Path::new(&root), host);
+        assert!(errors.is_empty(), "{errors:?}");
+        w.tick(1, 0, 0., true, "en-US");
+        TEST_CALLS.with_borrow_mut(Vec::clear);
+        assert!(w.quest_action("demo.rally:start", "en-US"));
+        for _ in 0..30 {
+            w.tick(1, 0, 0.02, true, "en-US");
+        }
+        let ids: Vec<_> = w.pending_travel.iter().cloned().collect();
+        let success = matches!(mode, "yes" | "no");
+        if !matches!(mode, "off" | "reject") {
+            assert_eq!(ids.len(), 2, "{mode}");
+            assert!(w.pending_choice.is_none());
+            match mode {
+                "reload" => {
+                    let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+                    w.restore(&saved).unwrap();
+                    w.remap(&Some).unwrap();
+                    w.cleanup_interrupted();
+                }
+                "cancel" => w.set_disabled_packs(&BTreeSet::from(["demo.rally".into()]), "en-US"),
+                "deadline" => w.tick(1, 0, 25., true, "en-US"),
+                _ if success => {
+                    event(&mut w, &ids[1], "completed").unwrap();
+                    assert!(event(&mut w, &ids[1], "completed").is_err());
+                    w.tick(1, 0, 0.02, true, "en-US");
+                    assert!(w.pending_choice.is_none());
+                    TEST_CALLS.with_borrow(|v| assert!(!v.iter().any(|c| c.0 == 35)));
+                    event(&mut w, &ids[0], "completed").unwrap();
+                }
+                _ => event(&mut w, &ids[1], mode).unwrap(),
+            }
+        }
+        for _ in 0..45 {
+            w.tick(1, 0, 0.02, true, "en-US");
+            if w.pending_choice.is_some() {
+                w.finish_choice(Some(if success { mode } else { "ok" }.into()))
+                    .unwrap();
+            }
+            if let Some(id) = w.pending_dialogue.clone() {
+                w.finish_dialogue(&id.0, true).unwrap();
+            }
+        }
+        assert!(w.pending_travel.is_empty() && w.active.is_none(), "{mode}");
+        assert_eq!(w.resources.entries().count(), 0, "{mode}");
+        TEST_CALLS.with_borrow(|v| {
+            let count = |cmd| v.iter().filter(|c| c.0 == cmd).count();
+            assert_eq!(count(19), if mode == "off" { 0 } else { 2 }, "{mode}");
+            assert_eq!(count(35), if success { 2 } else { 0 }, "{mode}");
+            assert_eq!(count(11), usize::from(mode == "yes"), "{mode}");
+            if matches!(mode, "stuck" | "timeout" | "reject") {
+                assert_eq!(count(20), 1, "{mode}");
+            }
+            if matches!(mode, "cancel" | "deadline") {
+                assert_eq!(count(20), 2, "{mode}");
+            }
+            if !matches!(mode, "off" | "reload") {
+                assert_eq!(count(25), 2, "{mode}");
+            }
+        });
+        if mode != "cancel" {
+            let s = serde_json::to_value(&w.quests.states["demo.rally"]).unwrap();
+            assert_eq!(
+                s["journal"],
+                json!([if success {
+                    "done"
+                } else if mode == "off" {
+                    "off"
+                } else {
+                    "failed"
+                }]),
+                "{mode}"
+            );
+        }
+    }
+}
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_payday() {
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    let mut w = NativeScenes::default();
+    let errors = w.configure(Path::new(&root), shop_host);
+    assert!(errors.is_empty(), "{errors:?}");
+    w.tick(1, 0, 0., true, "en-US");
+    TEST_CALLS.with_borrow_mut(Vec::clear);
+    assert!(w.quest_action("demo.payday:collect", "en-US"));
+    let mut reloaded = false;
+    for _ in 0..45 {
+        w.tick(1, 0, 0.02, true, "en-US");
+        if !reloaded && TEST_CALLS.with_borrow(|v| v.iter().any(|c| c.0 == 47)) {
+            let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+            w.restore(&saved).unwrap();
+            w.remap(&Some).unwrap();
+            w.cleanup_interrupted();
+            reloaded = true;
+        }
+        if let Some(id) = w.pending_dialogue.clone() {
+            w.finish_dialogue(&id.0, true).unwrap();
+        }
+    }
+    assert!(!w.quest_action("demo.payday:collect", "en-US"));
+    assert_eq!(w.resources.entries().count(), 0);
+    TEST_CALLS.with_borrow(|v| {
+        assert_eq!(
+            v.iter()
+                .filter(|c| c.0 == 47 && c.1 == 20 && c.2 == 15)
+                .count(),
+            2
+        );
+        assert!(v.iter().any(|c| c.0 == 48 && c.3 == "150:120"));
+        assert_eq!(
+            v.iter()
+                .filter(|c| c.0 == 35)
+                .map(|c| c.3.as_str())
+                .collect::<Vec<_>>(),
+            ["hold", "face", "resume"]
+        );
+    });
+}
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_ferry() {
+    thread_local! {
+        static COMBAT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        if cmd == 34 {
+            return 0x80000000 | (u32::from(COMBAT.get()) << 10);
+        }
+        unsafe { shop_host(cmd, a, b, t, d) }
+    }
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    for lend in [true, false] {
+        let mut w = NativeScenes::default();
+        let errors = w.configure(Path::new(&root), host);
+        assert!(errors.is_empty(), "{errors:?}");
+        let state =
+            |w: &NativeScenes| serde_json::to_value(&w.quests.states["learn.ferry"]).unwrap();
+        COMBAT.set(true);
+        TEST_CALLS.with_borrow_mut(Vec::clear);
+        w.tick(1, 0, 0., true, "zh-CN");
+        assert!(w.quest_action("learn.ferry:play1", "zh-CN"));
+        present(&mut w, &[]);
+        w.tick(1, 0, 0.2, true, "zh-CN");
+        present(&mut w, &["ok"]);
+        TEST_CALLS.with_borrow(|v| assert!(!v.iter().any(|c| c.0 == 2)));
+        assert!(!w.quest_action("learn.ferry:lend", "zh-CN"));
+        COMBAT.set(false);
+        w.tick(1, 0, 0.2, true, "en-US");
+        assert!(w.quest_action("learn.ferry:play1", "en-US"));
+        present(&mut w, &[]);
+        w.tick(1, 0, 0.02, true, "en-US");
+        present(&mut w, &[]);
+        assert_eq!(state(&w)["objectives"]["reply"], "active");
+        assert_eq!(w.resources.entries().count(), 0);
+        let choice = if lend {
+            "learn.ferry:lend"
+        } else {
+            "learn.ferry:keep"
+        };
+        assert!(w.quest_action(choice, "en-US"));
+        assert!(!w.quest_action(choice, "en-US"));
+        assert_eq!(state(&w)["objectives"]["reply"], "done");
+        w.tick(1, 0, 0.5, true, "en-US");
+        assert_eq!(state(&w)["values"]["phase"], if lend { 2 } else { 4 });
+        let save = serde_json::to_vec(&w.save().unwrap()).unwrap();
+        w.restore(&save).unwrap();
+        w.remap(&Some).unwrap();
+        for _ in 0..3 {
+            w.tick(1, 0, 1., true, "zh-CN");
+        }
+        let end = state(&w);
+        assert_eq!(end["values"]["phase"], if lend { 3 } else { 4 });
+        let expected = if lend {
+            json!(["question", "waiting", "safe"])
+        } else {
+            json!(["question", "refused"])
+        };
+        assert_eq!(end["journal"], expected);
+    }
+}
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_crossroads() {
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        if cmd == 34 {
+            return 0x80000000;
+        }
+        unsafe { shop_host(cmd, a, b, t, d) }
+    }
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    let mut w = NativeScenes::default();
+    let errors = w.configure(Path::new(&root), host);
+    assert!(errors.is_empty(), "{errors:?}");
+    w.tick(1, 0, 0., true, "en-US");
+    for (choice, n, line) in [("yes", 1, "beacon"), ("no", 2, "tracks")] {
+        TEST_CALLS.with_borrow_mut(Vec::clear);
+        assert!(w.quest_action("demo.crossroads:walk", "en-US"));
+        for _ in 0..45 {
+            w.tick(1, 0, 0.01, true, "en-US");
+            if w.pending_choice.is_some() {
+                w.finish_choice(Some(choice.into())).unwrap();
+            }
+            if let Some(id) = w.pending_dialogue.clone() {
+                w.finish_dialogue(&id.0, true).unwrap();
+            }
+        }
+        let s = serde_json::to_value(&w.quests.states["demo.crossroads"]).unwrap();
+        assert_eq!(s["values"]["visits"], n, "{s}");
+        assert_eq!(s["values"]["ridge"], choice == "yes");
+        TEST_CALLS.with_borrow(|v| assert!(v.iter().any(|c| c.0 == 11 && c.3.contains(line))));
+    }
+}
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_combat() {
+    use std::cell::Cell;
+    thread_local! {
+        static NPC:Cell<u32>=const{Cell::new(0xff000000)};
+        static RESULT:Cell<u32>=const{Cell::new(0)};
+    }
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        let ok = unsafe { shop_host(cmd, a, b, t, d) };
+        match cmd {
+            2 => {
+                NPC.set(NPC.get() + 1);
+                NPC.get()
+            }
+            44 => RESULT.get(),
+            46 => 51,
+            _ => ok,
+        }
+    }
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    for code in 1..=7 {
+        TEST_CALLS.with_borrow_mut(Vec::clear);
+        let mut w = NativeScenes::default();
+        let errors = w.configure(Path::new(&root), host);
+        assert!(errors.is_empty(), "{errors:?}");
+        RESULT.set(1);
+        w.tick(1, 0, 0., true, "en-US");
+        assert!(w.quest_action("demo.drill:start", "en-US"));
+        for _ in 0..30 {
+            w.tick(1, 0, 0.02, true, "en-US");
+        }
+        assert_eq!(w.resources.entries().count(), 3);
+        assert!(w.pending_dialogue.is_none());
+        if code == 1 {
+            let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+            w.restore(&saved).unwrap();
+            w.remap(&Some).unwrap();
+            w.cleanup_interrupted();
+        }
+        RESULT.set(code);
+        for _ in 0..30 {
+            w.tick(1, 0, 0.02, true, "en-US");
+            if w.pending_choice.is_some() {
+                w.finish_choice(Some("ok".into())).unwrap();
+            }
+            if let Some(id) = w.pending_dialogue.clone() {
+                w.finish_dialogue(&id.0, true).unwrap();
+            }
+        }
+        assert!(w.active.is_none());
+        assert_eq!(w.resources.entries().count(), 0);
+        let s = serde_json::to_value(&w.quests.states["demo.drill"]).unwrap();
+        assert_eq!(
+            s["journal"],
+            json!([match code {
+                1 => "error",
+                2 => "ok",
+                _ => "stop",
+            }])
+        );
+        TEST_CALLS.with_borrow(|v| {
+            assert_eq!(v.iter().filter(|c| c.0 == 43).count(), 1);
+            assert!(v.iter().any(|c| c.0 == 45));
+            assert_eq!(v.iter().any(|c| c.0 == 11), code == 2);
+        });
+    }
+}
 thread_local! {
     static TEST_CALLS: std::cell::RefCell<Vec<(u32,u32,u32,String)>> = const {std::cell::RefCell::new(Vec::new())};
 }
@@ -26,6 +341,311 @@ unsafe extern "C" fn shop_host(
     };
     TEST_CALLS.with_borrow_mut(|v| v.push((cmd, a, b, line)));
     result
+}
+
+#[test]
+fn chapter_rule_runs_scene_and_gets_result() {
+    let root = std::env::temp_dir().join(format!(
+        "ntr-chapter-{}-{}",
+        std::process::id(),
+        next_operation()
+    ));
+    let path = root.join("demo.test");
+    std::fs::create_dir_all(&path).unwrap();
+    let write = |name: &str, v: Value| std::fs::write(path.join(name), v.to_string()).unwrap();
+    write(
+        "manifest.json",
+        json!({"id":"demo.test","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+        "defaultLocale":"en-US","texts":{"en-US":{"ok":"Success"}},"chapters":["intro.json"],"graphs":["graph.json"]}),
+    );
+    write(
+        "intro.json",
+        json!({"variables":{"n":{"initial":1}},"rules":[
+            {"on":"start","do":[{"scene":"gate"}]},
+            {"on":"scene.gate.yes","do":[{"log":"ok"}]}
+        ]}),
+    );
+    write(
+        "graph.json",
+        json!({"id":"demo.test:gate","entry":"test","nodes":[
+            {"id":"test","action":{"type":"branch","data":{"predicate":"quest:n == 1","if_true":"pass","if_false":"fail"}}},
+            {"id":"pass","action":{"type":"end","data":{"result":"yes"}}},
+            {"id":"fail","action":{"type":"end","data":{"result":"no"}}}
+        ]}),
+    );
+    let mut w = NativeScenes::default();
+    let errors = w.configure(&root, shop_host);
+    std::fs::remove_dir_all(root).unwrap();
+    assert!(errors.is_empty(), "{errors:?}");
+    for _ in 0..4 {
+        w.tick_world(1, 2, true, 0., true, "en-US");
+    }
+    let mut out = json!({"sections":[],"strings":{}});
+    w.quest_settings(&mut out, "en-US");
+    assert!(out.to_string().contains("Success"), "{out}");
+}
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_routes() {
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        let ok = unsafe { shop_host(cmd, a, b, t, d) };
+        if cmd == 18 {
+            u32::from(unsafe { std::ffi::CStr::from_ptr(t) }.to_bytes() == b"LOC_INN")
+        } else {
+            ok
+        }
+    }
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    for case in [
+        "arrived", "stuck", "ended", "skip", "dismiss", "off", "failed",
+    ] {
+        let mut w = NativeScenes::default();
+        let errors = w.configure(Path::new(&root), host);
+        assert!(errors.is_empty(), "{errors:?}");
+        w.set_sexlab_enabled(case != "off");
+        w.tick(1, 0, 0., true, "zh-CN");
+        let travel = matches!(case, "arrived" | "stuck");
+        let button = if travel {
+            "demo.meeting:meet"
+        } else {
+            "demo.meeting:optional"
+        };
+        assert!(w.quest_action(button, "zh-CN"));
+        present(&mut w, &[]);
+        assert_eq!(w.resources.entries().count(), 1);
+        assert_eq!(
+            w.quests.states["demo.meeting"]
+                .sampled_npcs
+                .contains("traveler"),
+            travel
+        );
+        w.tick(1, 0, 0.02, true, "zh-CN");
+        present(&mut w, &[]);
+        let journal = |w: &NativeScenes| {
+            serde_json::to_value(&w.quests.states["demo.meeting"]).unwrap()["journal"].clone()
+        };
+        if travel {
+            let op = w.pending_travel.iter().next().unwrap().clone();
+            assert!(w.pending_dialogue.is_none());
+            assert_eq!(journal(&w), json!([]));
+            let status = if case == "stuck" {
+                "stuck"
+            } else {
+                "completed"
+            };
+            w.travel_event(
+                json!({"operation":op,"status":status})
+                    .to_string()
+                    .as_bytes(),
+            )
+            .unwrap();
+            present(&mut w, if case == "stuck" { &["ok"] } else { &[] });
+        } else if case != "off" {
+            assert!(w.pending_sexlab.is_none() && w.pending_choice.is_some());
+            w.finish_choice(match case {
+                "dismiss" => None,
+                "skip" => Some("skip".into()),
+                _ => Some("yes".into()),
+            })
+            .unwrap();
+            present(&mut w, &[]);
+            if matches!(case, "ended" | "failed") {
+                let pending = w.pending_sexlab.as_ref().unwrap();
+                assert_eq!(
+                    pending.actors,
+                    [ActorId("20".into()), ActorId(0xff000010u32.to_string())]
+                );
+                let op = pending.id.clone();
+                for status in ["running", case] {
+                    assert_eq!(journal(&w), json!([]));
+                    w.sexlab_event(
+                        json!({"operation":op,"status":status})
+                            .to_string()
+                            .as_bytes(),
+                    )
+                    .unwrap();
+                    present(&mut w, if status == "failed" { &["ok"] } else { &[] });
+                }
+            }
+        }
+        let expected = match case {
+            "dismiss" => "skip",
+            "stuck" => "failed",
+            _ => case,
+        };
+        assert_eq!(journal(&w), json!([expected]), "{case}");
+        assert!(w.quests.states["demo.meeting"].sampled_npcs.is_empty());
+        assert!(w.pending_sexlab.is_none() && w.pending_travel.is_empty() && w.active.is_none());
+        assert_eq!(w.resources.entries().count(), 0);
+    }
+}
+
+#[test]
+#[ignore = "native/check-release.ps1 supplies a fresh extracted editor ZIP"]
+fn editor_export_persistent_actor() {
+    thread_local! {
+        static BLOCK:std::cell::Cell<u32>=const {std::cell::Cell::new(0)};
+    }
+    unsafe extern "C" fn host(cmd: u32, a: u32, b: u32, t: *const c_char, d: *const c_char) -> u32 {
+        let ok = unsafe { shop_host(cmd, a, b, t, d) };
+        if BLOCK.get() == cmd { 0 } else { ok }
+    }
+    let mut w = NativeScenes::default();
+    let root = std::env::var_os("NTR_EDITOR_FIXTURE").unwrap();
+    let errors = w.configure(Path::new(&root), host);
+    assert!(errors.is_empty(), "{errors:?}");
+    let calls = |cmd| {
+        TEST_CALLS.with_borrow(|v| {
+            v.iter()
+                .filter(|x| x.0 == cmd)
+                .map(|x| x.1)
+                .collect::<Vec<_>>()
+        })
+    };
+    let play = |w: &mut NativeScenes, key: &str| {
+        w.tick(1, 0, 0., true, "zh-CN");
+        assert!(w.quest_action(&format!("demo.resident:{key}"), "zh-CN"));
+        present(w, &[]);
+    };
+    let finish = |w: &mut NativeScenes| {
+        w.tick(1, 0, 0.02, true, "zh-CN");
+        present(w, &[]);
+        assert!(w.active.is_none());
+    };
+    play(&mut w, "talk");
+    assert!(w.pending_choice.is_some() && calls(2).is_empty());
+    present(&mut w, &["ok"]);
+    play(&mut w, "invite");
+    let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+    // Reload in the post-spawn delay: replay must rebind instead of placing a second copy.
+    w.restore(&saved).unwrap();
+    w.remap(&|old| (old == 0xff000010).then_some(0xff000020))
+        .unwrap();
+    present(&mut w, &[]);
+    finish(&mut w);
+    assert_eq!(calls(11), [0xff000020]);
+    play(&mut w, "invite");
+    finish(&mut w);
+    assert!(w.purge_pack("demo.resident", false));
+    assert!(w.purge_pack("demo.meeting", true));
+    w.set_disabled_packs(&BTreeSet::from(["demo.resident".into()]), "zh-CN");
+    w.cleanup_interrupted();
+    w.set_disabled_packs(&BTreeSet::new(), "zh-CN");
+    let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+    w.restore(&saved).unwrap();
+    w.remap(&|old| (old == 0xff000020).then_some(0xff000030))
+        .unwrap();
+    play(&mut w, "talk");
+    assert_eq!(calls(11), [0xff000020, 0xff000020, 0xff000030]);
+    assert_eq!(calls(5), [0xff000030]);
+    assert_eq!(
+        w.save().unwrap()["quests"]["demo.resident"]["journal"],
+        json!(["record"])
+    );
+    assert_eq!(calls(2), [95500]);
+    assert!(calls(4).is_empty() && calls(42).is_empty());
+    BLOCK.set(41);
+    play(&mut w, "talk");
+    assert!(w.pending_choice.is_some());
+    present(&mut w, &["ok"]);
+    assert_eq!(calls(5), [0xff000030]);
+    play(&mut w, "invite");
+    assert!(w.pending_choice.is_some());
+    present(&mut w, &["ok"]);
+    assert_eq!(calls(2).len(), 1);
+    BLOCK.set(42);
+    play(&mut w, "dismiss");
+    assert!(w.quests.states["demo.resident"].sampled_npcs.is_empty());
+    assert!(
+        w.resources
+            .entries()
+            .any(|i| i.key.scope == "retiring:demo.resident")
+    );
+    play(&mut w, "invite");
+    assert!(w.pending_choice.is_some());
+    present(&mut w, &["ok"]);
+    assert_eq!(calls(2).len(), 1);
+    BLOCK.set(0);
+    w.cleanup_interrupted();
+    assert_eq!(w.resources.entries().count(), 0);
+    assert!(calls(42).iter().all(|id| *id == 0xff000030));
+    play(&mut w, "invite");
+    finish(&mut w);
+    assert!(w.purge_pack("demo.resident", true));
+    assert_eq!(calls(42).last(), Some(&0xff000010));
+    assert_eq!(w.resources.entries().count(), 0);
+    // A failed mapping never grants permission to replace or delete the old reference.
+    w.restore(&saved).unwrap();
+    w.remap(&|_| None).unwrap();
+    let deletes = calls(42);
+    play(&mut w, "invite");
+    assert!(w.pending_choice.is_some());
+    present(&mut w, &["ok"]);
+    assert!(w.purge_pack("demo.resident", true));
+    assert_eq!(w.quarantine.len(), 1);
+    assert_eq!(calls(2).len(), 2);
+    assert_eq!(calls(42), deletes);
+}
+
+#[test]
+fn beacon_pack_joins_across_load_respects_disable_and_recycles_letter() {
+    unsafe extern "C" fn beacon_host(
+        cmd: u32,
+        a: u32,
+        b: u32,
+        t: *const c_char,
+        d: *const c_char,
+    ) -> u32 {
+        let ok = unsafe { shop_host(cmd, a, b, t, d) };
+        if cmd == 3 { 0xff000020 } else { ok }
+    }
+    let mut w = NativeScenes::default();
+    let errors = w.configure(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../stories"),
+        beacon_host,
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+    let tick = |w: &mut NativeScenes, h: f64| {
+        w.tick_world(1, 2, true, h * w.options.multiplier, true, "en-US")
+    };
+    let action =
+        |w: &mut NativeScenes, k: &str| w.quest_action(&format!("demo.beacon:{k}"), "en-US");
+    let ui = |w: &NativeScenes| {
+        let mut out = json!({"sections":[],"strings":{}});
+        w.quest_settings(&mut out, "en-US");
+        out.to_string()
+    };
+    tick(&mut w, 0.);
+    assert!(action(&mut w, "send"));
+    assert!(!action(&mut w, "send"));
+    tick(&mut w, 1.);
+    let saved = serde_json::to_vec(&w.save().unwrap()).unwrap();
+    w.restore(&saved).unwrap();
+    w.set_disabled_packs(&BTreeSet::from(["demo.beacon".into()]), "en-US");
+    tick(&mut w, 5.);
+    assert!(!ui(&w).contains("demo.beacon"));
+    w.set_disabled_packs(&BTreeSet::new(), "en-US");
+    tick(&mut w, 1.);
+    assert_eq!(w.resources.entries().count(), 1);
+    assert!(
+        w.note(0xff000020, "en-US").unwrap()["body"]
+            .as_str()
+            .unwrap()
+            .contains("refugees")
+    );
+    w.external_quest_event("demo.beacon|witness|confirm", "en-US")
+        .unwrap();
+    assert!(action(&mut w, "protect"));
+    assert!(!action(&mut w, "publish"));
+    assert!(ui(&w).contains("70.00"));
+    w.cleanup_interrupted();
+    assert_eq!(w.resources.entries().count(), 0);
+    assert!(w.purge_pack("demo.beacon", true));
+    tick(&mut w, 0.);
+    assert!(action(&mut w, "send"));
+    tick(&mut w, 3.);
+    assert!(action(&mut w, "copy") && action(&mut w, "publish"));
+    assert!(ui(&w).contains("15.00"));
 }
 
 #[test]
@@ -1030,6 +1650,141 @@ fn recurring_venue_window_survives_reload_and_closes_at_boundary() {
     assert!(!w.interact(&key));
     w.tick(1, 0, 4., true, "zh-CN");
     assert!(w.interact(&key));
+}
+#[test]
+fn inn_night_routes_resume_and_record_only_the_chosen_ending() {
+    let key = |id: &str| format!("act:ntr.inn.night:{id}|{KEY}");
+    let play = |w: &mut NativeScenes, id: &str, choices: &[&str]| {
+        assert!(
+            w.interact(&key(id)),
+            "{id}: {:?}",
+            w.interaction_rows("en-US")
+        );
+        present(w, choices);
+    };
+    for (branch, decision, sexlab) in [
+        ("trust", "accept", false),
+        ("trust", "doubt", false),
+        ("press", "done", false),
+        ("leave", "close", false),
+        ("watch", "forgive", false),
+        ("interrupt", "break", false),
+        ("watch", "silent", true),
+        ("watch", "break", true),
+    ] {
+        let mut w = NativeScenes::default();
+        let errors = w.configure(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs"),
+            shop_host,
+        );
+        assert!(errors.is_empty(), "{errors:?}");
+        w.set_disabled_packs(&BTreeSet::from(["ntr.relationships".into()]), "zh-CN");
+        visit(&mut w);
+        assert!(
+            w.interaction_rows("en-US")
+                .iter()
+                .any(|(_, t, _)| t.contains("An unfamiliar scent"))
+        );
+        assert!(!w.interact(&key("confront")));
+        if decision == "accept" {
+            play(&mut w, "discover", &["next", "ignore"]);
+            assert!(!w.interact(&key("confront")));
+            w.tick(1, 0, 1., true, "zh-CN");
+            present(&mut w, &["next", "note"]);
+        } else {
+            play(&mut w, "discover", &["next", "note"]);
+        }
+        assert!(!w.interact(&key("discover")));
+        let route = if matches!(branch, "trust" | "press") {
+            branch
+        } else {
+            "investigate"
+        };
+        if decision == "doubt" {
+            play(&mut w, "confront", &["next"]);
+            w.finish_choice(None).unwrap();
+            present(&mut w, &[]);
+            assert!(!w.interact(&key("trustReturn")));
+            w.tick(1, 0, 1., true, "zh-CN");
+            present(&mut w, &["next", route]);
+        } else {
+            play(&mut w, "confront", &["next", route]);
+        }
+        w.restore(w.save().unwrap().to_string().as_bytes()).unwrap();
+        visit(&mut w);
+        let ending = match branch {
+            "trust" => {
+                assert!(!w.interact(&key("trustReturn")));
+                w.tick(1, 0, 3., true, "zh-CN");
+                play(&mut w, "trustReturn", &["listen", "next", decision]);
+                "trustReturn"
+            }
+            "press" => {
+                assert!(!w.interact(&key("pressReturn")));
+                w.tick(1, 0, 48., true, "zh-CN");
+                play(&mut w, "pressReturn", &["next", "next", "done"]);
+                "pressReturn"
+            }
+            _ => {
+                assert!(!w.interact(&key("meeting")));
+                play(&mut w, "investigate", &["search", "next", "read", "done"]);
+                w.set_sexlab_enabled(sexlab);
+                if branch == "leave" {
+                    play(&mut w, "meeting", &["approach", "leave", "leave"]);
+                    assert!(!w.interact(&key("aftermath")));
+                    play(&mut w, "departure", &["close"]);
+                    "departure"
+                } else {
+                    play(&mut w, "meeting", &["approach", "open", branch]);
+                    if sexlab {
+                        assert!(w.pending_sexlab.is_none());
+                        w.tick(1, 0, 0.02, true, "zh-CN");
+                        present(&mut w, &[]);
+                        let op = w.pending_sexlab.as_ref().unwrap().id.clone();
+                        assert_eq!(w.resources.entries().count(), 1);
+                        for status in if decision == "silent" {
+                            vec!["running", "ended"]
+                        } else {
+                            vec!["failed"]
+                        } {
+                            w.sexlab_event(
+                                json!({"operation":op,"status":status})
+                                    .to_string()
+                                    .as_bytes(),
+                            )
+                            .unwrap();
+                            present(&mut w, &[]);
+                        }
+                    }
+                    present(&mut w, &[branch]);
+                    assert_eq!(w.resources.entries().count(), 0);
+                    assert!(!w.interact(&key("aftermath")));
+                    w.tick(1, 0, 2., true, "zh-CN");
+                    play(&mut w, "aftermath", &["next", "next", decision, decision]);
+                    "aftermath"
+                }
+            }
+        };
+        let saved = w.save().unwrap();
+        assert_eq!(
+            saved["simulation"]["journal"]["actors"][KEY]["results"]
+                [format!("ntr.inn.night:{ending}")],
+            decision
+        );
+        assert_eq!(
+            format!("{:?}", w.story_rows("zh-CN", false))
+                .matches("达成结局")
+                .count(),
+            1
+        );
+        assert!(
+            !w.interaction_rows("en-US")
+                .iter()
+                .any(|(id, _, _)| id.starts_with("act:ntr.inn.night:"))
+        );
+        assert!(w.purge_pack("ntr.inn.night", true));
+        assert!(w.interact(&key("discover")));
+    }
 }
 #[test]
 fn letters_both_endings_reload_and_delayed_outcomes() {

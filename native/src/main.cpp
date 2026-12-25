@@ -30,6 +30,7 @@
 #include <deque>
 #include <unordered_map>
 #include <unordered_set>
+#include "encounter.h"
 
 namespace {
 using namespace MAGELIGHT_API;
@@ -80,11 +81,106 @@ bool in_game{};
 bool save_blocked{};
 bool save_warning{};
 std::unordered_set<uint32_t> reserved;
+std::unordered_set<uint32_t> held_ai, directed_idle, drawn_weapon;
+void release_direction(RE::Actor* actor,uint32_t id){
+    const bool live=actor && !actor->IsDeleted() && !actor->IsDead() && !actor->IsDisabled();
+    if(directed_idle.erase(id) && live && actor->Is3DLoaded())actor->NotifyAnimationGraph("IdleForceDefaultState");
+    if(drawn_weapon.erase(id) && live && !actor->IsInCombat())actor->DrawWeaponMagicHands(false);
+    if(held_ai.erase(id) && live)actor->EvaluatePackage(true,false);
+}
 std::unordered_set<uint32_t> directed_gaze;
+// Save only the temporary changes we made, never live handles or operation tickets.
+constexpr uint32_t direction_record=0x5244544E;
+struct Direction {
+    uint32_t actor,base,flags;
+    enum : uint32_t { fight=1,essential=2,idle=4,draw=8,hold=16,gaze=32 };
+};
+std::vector<Direction> recovery;
+bool save_direction(SKSE::SerializationInterface* serial){
+    std::vector<Direction> entries;
+    auto ids=reserved;
+    for(auto& m:Encounter::battle.group)if(auto a=m.handle.get())ids.insert(a->GetFormID());
+    for(auto id:ids){
+        auto* a=RE::TESForm::LookupByID<RE::Actor>(id);
+        if(!a||!a->GetBaseObject()||a->IsDeleted())continue;
+        uint32_t flags=0;
+        for(auto& m:Encounter::battle.group)if(m.handle.get().get()==a){
+            flags|=Direction::fight;
+            if(m.addedEssential)flags|=Direction::essential;
+        }
+        if(directed_idle.contains(id))flags|=Direction::idle;
+        if(drawn_weapon.contains(id))flags|=Direction::draw;
+        if(held_ai.contains(id))flags|=Direction::hold;
+        if(directed_gaze.contains(id))flags|=Direction::gaze;
+        if(flags)entries.push_back({id,a->GetBaseObject()->GetFormID(),flags});
+    }
+    return entries.empty() || (entries.size()<=1024 &&
+        serial->WriteRecord(direction_record,1,entries.data(),uint32_t(entries.size()*sizeof(Direction))));
+}
+void restore_direction(){
+    for(auto [id,base,flags]:recovery){
+        auto* a=RE::TESForm::LookupByID<RE::Actor>(id);
+        if(!a||a->IsDeleted()||a->IsMarkedForDeletion()||!a->GetBaseObject()||a->GetBaseObject()->GetFormID()!=base)continue;
+        if(flags&Direction::fight){
+            const bool added=(flags&Direction::essential) && a!=RE::PlayerCharacter::GetSingleton()
+                && a->GetActorBase() && !a->GetActorBase()->IsEssential();
+            Encounter::battle.group.push_back({a->GetHandle(),added});
+        }
+        if(a->IsDynamicForm()){
+            if(flags&Direction::idle)directed_idle.insert(id);
+            if(flags&Direction::draw)drawn_weapon.insert(id);
+            if(flags&Direction::hold)held_ai.insert(id);
+            release_direction(a,id);
+        }
+        if((flags&Direction::gaze)&&a->Is3DLoaded()){
+            if(auto* process=a->GetActorRuntimeData().currentProcess)process->ClearActionHeadtrackTarget(false);
+        }
+    }
+    recovery.clear();
+    Encounter::clear();
+}
 UiClock::time_point next_scan{};
 uint32_t previous_cell{};
 NtrHandle* state{};
 std::atomic_uint64_t generation{0};
+// Callbacks may arrive off-thread or while the Rust handle is borrowed.
+// Queue only copied data and dispatch on the next game-thread update.
+struct QuestEvents final : RE::BSTEventSink<SKSE::ModCallbackEvent>,
+                           RE::BSTEventSink<RE::TESSleepStopEvent>,
+                           RE::BSTEventSink<RE::TESWaitStopEvent> {
+    std::mutex guard;
+    std::deque<std::string> pending;
+    void push(std::string_view s) noexcept {
+        if (s.empty() || s.size()>640) return;
+        try {
+            std::lock_guard lock(guard);
+            if (pending.size()<64) pending.emplace_back(s);
+        } catch (...) {}
+    }
+    using RC=RE::BSEventNotifyControl;
+    RC ProcessEvent(const SKSE::ModCallbackEvent* e,RE::BSTEventSource<SKSE::ModCallbackEvent>*) override {
+        if(e && std::string_view(e->eventName)=="NTRFramework_In" && std::string_view(e->strArg).contains('|'))
+            push(std::string_view(e->strArg));
+        return RC::kContinue;
+    }
+    RC ProcessEvent(const RE::TESSleepStopEvent* e,RE::BSTEventSource<RE::TESSleepStopEvent>*) override {
+        if(e && !e->interrupted) push("sleep");
+        return RC::kContinue;
+    }
+    RC ProcessEvent(const RE::TESWaitStopEvent* e,RE::BSTEventSource<RE::TESWaitStopEvent>*) override {
+        if(e && !e->interrupted) push("wait");
+        return RC::kContinue;
+    }
+    void drain(){
+        std::deque<std::string> batch;
+        { std::lock_guard lock(guard);batch.swap(pending); }
+        for(const auto& line:batch){
+            char* raw{};
+            ntr_bridge_v1(state,18,reinterpret_cast<const uint8_t*>(line.data()),line.size(),&raw);
+            ntr_string_free_v1(raw);
+        }
+    }
+} quest_events;
 constexpr auto record = 0x4652544Eu;
 constexpr auto resource_record = 0x4353524Eu;
 constexpr auto scene_record = 0x5347524Eu;
@@ -530,7 +626,11 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
         if(cmd==27){Diag::write(a,detail,text,std::string_view(detail).starts_with("verify."));return 1;}
         if (cmd == 7) { log(std::format("[scene] {}\n", text ? text : "").c_str()); return 1; }
         if (cmd == 8 || cmd == 12) { if (text) cancel_ui(cmd == 8 ? 1 : 11, text); return 1; }
+        if(cmd==45){Encounter::clear();return 1;}
         if (!in_game) return 0;
+        if(cmd==43)return Encounter::begin(a,b,text,detail);
+        if(cmd==44)return Encounter::poll();
+        if(cmd==46)return Encounter::stat(RE::TESForm::LookupByID<RE::Actor>(a),text);
         if (cmd == 14) return SexLabBridge::Available();
         if (cmd == 15) {
             const bool ok=text && detail && SexLabBridge::Request(text, {}, detail);
@@ -549,6 +649,50 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
         auto ref = [](uint32_t id) { return RE::TESForm::LookupByID<RE::TESObjectREFR>(id); };
         auto live = [](RE::TESObjectREFR* r) { return r && !r->IsDeleted() && !r->IsMarkedForDeletion(); };
         switch (cmd) {
+        case 49: {
+            auto* actor=RE::TESForm::LookupByID<RE::Actor>(a);
+            auto* cell=data->LookupForm<RE::TESObjectCELL>(b,text);
+            if(!cell||!live(actor)||!actor->GetParentCell())return 0;
+            return actor->GetParentCell()==cell?1:2;
+        }
+        case 47: {
+            auto* actor=RE::TESForm::LookupByID<RE::Actor>(a);
+            auto* item=data->LookupForm<RE::TESBoundObject>(b,text);
+            if(!Encounter::usable(actor)||actor->IsDead(false)||!item)return 0;
+            if(!item->As<RE::TESObjectMISC>()&&!item->As<RE::AlchemyItem>()&&!item->As<RE::IngredientItem>()&&
+               !item->As<RE::TESObjectWEAP>()&&!item->As<RE::TESObjectARMO>()&&!item->As<RE::TESAmmo>())return 0;
+            const std::string_view args(detail);
+            const auto sep=args.find(':');
+            int count{};
+            if(sep==args.npos || std::from_chars(args.data()+sep+1,args.data()+args.size(),count).ec!=std::errc{}||count<1||count>1000)return 0;
+            const auto mode=args.substr(0,sep);
+            auto filter=[&](RE::TESBoundObject& obj){return &obj==item;};
+            auto items=actor->GetInventory(filter);
+            auto& [amount,entry]=items[item];
+            if(mode=="check")return amount>=count;
+            if(actor->IsInCombat()||player->IsInCombat()||(entry&&entry->IsQuestObject()))return 0;
+            if(mode=="give"){
+                if(amount<0||amount>INT_MAX-count)return 0;
+                actor->AddObjectToContainer(item,nullptr,count,nullptr);
+                return actor->GetInventoryCounts(filter)[item]==amount+count;
+            }
+            if(mode!="take"||amount<count||!entry||entry->IsWorn()||entry->IsFavorited()||entry->extraLists)return 0;
+            actor->RemoveItem(item,count,RE::ITEM_REMOVE_REASON::kRemove,nullptr,nullptr);
+            return actor->GetInventoryCounts(filter)[item]==amount-count;
+        }
+        case 39: return static_cast<uint32_t>(std::max(0,player->GetGoldAmount()));
+        case 40: {
+            if(!text || !detail || !SKSE::GetModCallbackEventSource()) return 0;
+            const auto epoch=generation.load();
+            SKSE::GetTaskInterface()->AddTask([epoch,payload=std::format("{}|{}",text,detail)] {
+                if(epoch!=generation.load() || !in_game) return;
+                if(auto* bus=SKSE::GetModCallbackEventSource()){
+                    SKSE::ModCallbackEvent e{RE::BSFixedString("NTRFramework_Out"),RE::BSFixedString(payload.c_str()),0.f,RE::PlayerCharacter::GetSingleton()};
+                    bus->SendEvent(&e);
+                }
+            });
+            return 1;
+        }
         case 38: {
             auto* anchor=ref(a);
             auto* cell=player->GetParentCell();
@@ -704,8 +848,35 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
             auto* process=live(actor)?actor->GetActorRuntimeData().currentProcess:nullptr;
             const std::string_view cue=text?text:"";
             if(cmd==25||cue=="clearLook"){
+                if(cmd==25)release_direction(actor,a);
                 if(directed_gaze.erase(a)&&process&&actor->Is3DLoaded())process->ClearActionHeadtrackTarget(false);
                 return cmd==25?reserved.erase(a)!=0:reserved.contains(a);
+            }
+            if(!b){
+                if(!reserved.contains(a)||!Encounter::usable(actor)||!actor->IsDynamicForm()||actor->IsDead(false)||
+                    actor->IsInCombat()||actor->GetCurrentScene()||TravelBridge::ControlsActor(a)||SexLabBridge::ControlsActor(a))return 0;
+                if(cue=="hold"){
+                    if(held_ai.insert(a).second)actor->InitiateDoNothingPackage();
+                    return 1;
+                }
+                if(cue=="resume"){
+                    if(held_ai.erase(a))actor->EvaluatePackage(true,false);
+                    return 1;
+                }
+                if(cue=="draw"||cue=="sheathe"){
+                    if(cue=="draw"&&!actor->IsWeaponDrawn())drawn_weapon.insert(a);
+                    if(cue=="sheathe")drawn_weapon.erase(a);
+                    actor->DrawWeaponMagicHands(cue=="draw");
+                    return 1;
+                }
+                if(cue=="stopIdle"){
+                    if(directed_idle.erase(a))actor->NotifyAnimationGraph("IdleForceDefaultState");
+                    return 1;
+                }
+                if((cue=="wave"||cue=="clap")&&actor->NotifyAnimationGraph(cue=="wave"?"IdleWave":"IdleApplaud2")){
+                    directed_idle.insert(a);return 1;
+                }
+                return 0;
             }
             auto* target=ref(b);
             if(!reserved.contains(a)||!process||actor==player||actor->IsChild()||actor->IsDead()||
@@ -836,12 +1007,20 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
             }
             return placed->GetFormID();
         }
+        case 41: {
+            auto* actor=RE::TESForm::LookupByID<RE::Actor>(a);
+            auto* expected=data->LookupForm(b,text);
+            return live(actor) && actor->IsDynamicForm() && actor->GetRace() && expected && actor->GetBaseObject()==expected &&
+                !actor->IsChild() && !actor->IsDisabled() && !actor->IsDead();
+        }
+        case 42: // Persistent actor: do not discard ownership on an inconclusive lookup.
         case 4: {
             auto defer=[&](const char* reason){Diag::event(2,"resource.defer","ref={:08X} reason={}",a,reason);return 0u;};
             if(reserved.contains(a))return defer("reserved");
             if(TravelBridge::ControlsActor(a))return defer("travel");
             if(SexLabBridge::ControlsActor(a))return defer("sexlab");
             auto* object = ref(a);
+            if(cmd==42 && (!object || !object->As<RE::Actor>()))return defer("unresolved_quest_npc");
             if (!live(object)) return 1;
             auto* expected = data->LookupForm(b, text);
             if (!expected || !object->IsDynamicForm() || object->GetBaseObject() != expected) return 0;
@@ -850,12 +1029,32 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
             Diag::event(3,"resource.delete","ref={:08X} base={}:{:06X}",a,text,b);
             return 1;
         }
+        case 48:
         case 5: {
             auto* actor = ref(a); auto* target = ref(b);
-            if (!live(actor) || !live(target) || !actor->IsDynamicForm() || !actor->As<RE::Actor>() ||
+            auto* npc = live(actor) ? actor->As<RE::Actor>() : nullptr;
+            if (!npc || !live(target) || a == b || !npc->IsDynamicForm() || npc->IsDisabled() ||
+                npc->IsDead() || npc->IsInCombat() || player->IsInCombat() || npc->GetCurrentScene() ||
+                TravelBridge::ControlsActor(a) || SexLabBridge::ControlsActor(a) ||
                 !actor->GetParentCell() || actor->GetParentCell() != target->GetParentCell() ||
                 target->GetParentCell() != player->GetParentCell()) return 0;
-            auto spot=standing_spot(*target);
+            std::optional<RE::NiPoint3> spot;
+            if(cmd==48){
+                int x{},y{};
+                if(sscanf_s(text,"%d:%d",&x,&y)!=2 || std::abs(x)>600 || std::abs(y)>600)return 0;
+                auto* world=target->GetParentCell()->GetbhkWorld();
+                if(!world || target->IsDisabled())return 0;
+                const auto cast=ground_rays(world);
+                const auto origin=target->GetPosition();
+                auto p=origin+RE::NiPoint3{float(x),float(y),0};
+                const RE::NiPoint3 waist{0,0,70},low{0,0,38};
+                if(cast(origin+waist,p+waist)<1.f)return 0;
+                const float f=cast(p+low,p-low);
+                if(!(f>0.f&&f<1.f))return 0;
+                p.z+=40.f-76.f*f;
+                if(cast(p+RE::NiPoint3{0,0,5},p+RE::NiPoint3{0,0,135})<1.f)return 0;
+                spot=p;
+            }else spot=standing_spot(*target);
             if(!spot)return 0;
             auto pos=*spot;
             actor->SetPosition(pos);
@@ -1073,6 +1272,8 @@ void tick_world() noexcept {
             !ui->IsMenuOpen("Main Menu") && !ui->GameIsPaused();
         const auto start=UiClock::now();
         TravelBridge::Tick(state,world_available);
+        // Combat cleanup must continue even while a Magelight view is unavailable.
+        if(world_available && !Encounter::battle.group.empty())Encounter::poll();
         if(world_available)SexLabBridge::Tick(state);
         if (api && mod) tick_ui(*player, world_available);
         if (!world_available) return;
@@ -1098,6 +1299,7 @@ void tick_world() noexcept {
         const auto rust=UiClock::now();
         ntr_scene_tick_v2(state, cell->GetFormID(), location ? location->GetFormID() : 0,
             cell->IsInteriorCell() ? 1u : 0u, elapsed);
+        quest_events.drain();
         struct Perf { uint64_t epoch{}; UiClock::time_point start{}; long long count{},total{},peak{},scan{},host{}; };
         static Perf perf;
         if(!Diag::level.load()){perf={};return;}
@@ -1452,6 +1654,17 @@ void setup_ui() {
 }
 
 void reset() {
+    recovery.clear();
+    Encounter::clear();
+    for(auto id:reserved){
+        auto* actor=RE::TESForm::LookupByID<RE::Actor>(id);
+        release_direction(actor,id);
+        if(actor&&directed_gaze.contains(id)&&actor->Is3DLoaded()){
+            if(auto* process=actor->GetActorRuntimeData().currentProcess)process->ClearActionHeadtrackTarget(false);
+        }
+    }
+    held_ai.clear();directed_idle.clear();drawn_weapon.clear();
+    {std::lock_guard lock(quest_events.guard);quest_events.pending.clear();}
     directed_gaze.clear();reserved.clear();next_scan={};previous_cell=0;save_warning=false;
     save_blocked = false;
     ++generation;
@@ -1506,7 +1719,7 @@ void save(SKSE::SerializationInterface* serial) noexcept {
         }
         if (data[2].size() >= 3 * 1024 * 1024) log("[save] scene data above 3 MiB; using chunked storage\n");
         const auto id = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
-        if (!Snapshot::write(data,id,[serial](uint32_t type,const void* p,uint32_t n){
+        if (!save_direction(serial) || !Snapshot::write(data,id,[serial](uint32_t type,const void* p,uint32_t n){
             return serial->WriteRecord(type, Snapshot::version, p, n);
         })) snapshot_failure("NTRFramework: snapshot size or SKSE write failure\n");
         else {
@@ -1528,6 +1741,18 @@ void load(SKSE::SerializationInterface* serial) noexcept {
         bool legacy{}, modern{},begun{};
         uint32_t type{}, version{}, size{};
         while (serial->GetNextRecordInfo(type, version, size)) {
+            if(type==direction_record){
+                if(!begun||!recovery.empty()||version!=1||!size||size%sizeof(Direction)||size>1024*sizeof(Direction))return reject();
+                recovery.resize(size/sizeof(Direction));
+                if(serial->ReadRecordData(recovery.data(),size)!=size)return reject();
+                for(auto& d:recovery){
+                    if(!d.actor||!d.base||d.flags>63)return reject();
+                    uint32_t actor{},base{};
+                    if(!serial->ResolveFormID(d.actor,actor)||!serial->ResolveFormID(d.base,base))d.actor=0;
+                    else {d.actor=actor;d.base=base;}
+                }
+                continue;
+            }
             if(type==0x3242544E){
                 uint32_t value{};
                 if(begun||modern||legacy||version!=Snapshot::version||size!=sizeof(value)||serial->ReadRecordData(&value,size)!=size||value!=type)return reject();
@@ -1570,7 +1795,14 @@ void message(SKSE::MessagingInterface::Message* event) noexcept {
     try {
         using M = SKSE::MessagingInterface;
         switch (event->type) {
-        case M::kDataLoaded: setup_ui(); break;
+        case M::kDataLoaded:
+            if(auto* bus=SKSE::GetModCallbackEventSource())bus->AddEventSink(&quest_events);
+            if(auto* events=RE::ScriptEventSourceHolder::GetSingleton()){
+                events->AddEventSink<RE::TESSleepStopEvent>(&quest_events);
+                events->AddEventSink<RE::TESWaitStopEvent>(&quest_events);
+                events->AddEventSink<RE::TESHitEvent>(&Encounter::counter);
+            }
+            setup_ui(); break;
         case M::kPreLoadGame: reset(); break;
         case M::kPostLoadGame:
             if (save_blocked) break;
@@ -1580,6 +1812,7 @@ void message(SKSE::MessagingInterface::Message* event) noexcept {
                 const auto epoch = generation.load();
                 SKSE::GetTaskInterface()->AddTask([epoch] {
                     if (!in_game || epoch != generation.load()) return;
+                    if(!recovery.empty())restore_direction();
                     char* raw{};
                     ntr_bridge_v1(state, 11, nullptr, 0, &raw);
                     ntr_string_free_v1(raw);
@@ -1617,6 +1850,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
     serial->SetSaveCallback(save);
     serial->SetLoadCallback(load);
     if (!TravelBridge::Register()) log("[travel] Papyrus integration unavailable\n");
+    if(auto* papyrus=SKSE::GetPapyrusInterface())papyrus->Register(Encounter::bind);
     if (!SexLabBridge::Register()) log("[sexlab] Papyrus integration unavailable\n");
     return true;
 }

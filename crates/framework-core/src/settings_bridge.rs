@@ -141,6 +141,10 @@ impl Bridge {
         ]}]});
         self.simulation_settings(&mut snapshot);
         self.story_settings(&mut snapshot);
+        if self.settings.enabled {
+            self.scenes
+                .quest_settings(&mut snapshot, &self.settings.locale);
+        }
         let mut actions = vec![];
         if self.settings.enabled {
             for (key, label, button) in self.scenes.interaction_rows(&self.settings.locale) {
@@ -319,6 +323,11 @@ impl Bridge {
         }
         let applied = req.revision == self.revision
             && match (req.key.as_deref(), req.value.as_ref()) {
+                (Some(key), Some(Value::Bool(true)))
+                    if key.starts_with("quest:") && self.settings.enabled =>
+                {
+                    self.scenes.quest_action(&key[6..], &self.settings.locale)
+                }
                 (Some(key), Some(Value::Bool(value))) if key.starts_with("repeat:") => {
                     let id = &key["repeat:".len()..];
                     if !self.scenes.has_pack(id) {
@@ -711,6 +720,14 @@ unsafe extern "C" fn ntr_bridge_v1(
             }
             12 => state.scenes.finish_choice(None).map(|()| (0, None)),
             16 => state.scenes.travel_event(data).map(|()| (0, None)),
+            18 if state.settings.enabled => std::str::from_utf8(data)
+                .map_err(|_| ())
+                .and_then(|line| {
+                    state
+                        .scenes
+                        .external_quest_event(line, &state.settings.locale)
+                })
+                .map(|()| (0, None)),
             17 if state.settings.enabled => std::str::from_utf8(data)
                 .map_err(|_| ())
                 .and_then(|token| state.scenes.confirm_note(token))
@@ -1078,7 +1095,11 @@ mod tests {
         b.reset();
         b.restore(&data).unwrap();
         assert_eq!(
-            b.scenes.packs("zh-CN", &b.settings.enabled_packs)[0]["repeat"],
+            b.scenes
+                .packs("zh-CN", &b.settings.enabled_packs)
+                .iter()
+                .find(|p| p["id"] == "ntr.relationships")
+                .unwrap()["repeat"],
             true
         );
     }

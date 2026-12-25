@@ -1,8 +1,22 @@
 # 测试与诊断 / Testing and diagnostics
 
-双击作者工具包中的 `Check-Packs.cmd` 验证内置示例；把包含多个包文件夹的父目录拖到脚本上验证自己的包。命令行 `packcheck.exe <目录> --json` 输出包版本和加载错误。退出码 0 表示全部加载，1 表示出错或目录为空，2 表示缺少参数。工具不启动游戏。
+双击作者工具包中的 `Check-Packs.cmd` 验证 `samples` 和 `stories`。可把单个包目录或多个包的父目录拖到脚本上。含依赖时请传入包含所有依赖的父目录。先解压 ZIP。工具只读，不启动游戏。
 
-Double-click `Check-Packs.cmd` in the author kit for the examples, or drop the parent directory of your pack folders onto it. `packcheck.exe <directory> --json` reports package versions and loader errors. Exit codes: 0 success, 1 invalid or empty input, 2 missing directory argument. This does not launch Skyrim.
+Double-click `Check-Packs.cmd` in the author kit to check `samples` and `stories`. Drop a single extracted pack folder or its parent onto the script. Include sibling dependencies by passing their common parent. Checks are read-only and do not launch Skyrim.
+
+```powershell
+.\packcheck.exe .\stories\ntr.inn.night
+.\packcheck.exe .\stories --json
+.\Check-Packs.cmd .\stories --ci
+```
+
+普通模式按文件、行、列显示问题与修复建议。JSON 保留 `ok`、`packs`、`errors`，增加 `warnings` 和 `diagnostics`。每项包含 `file`、`line`、`column`（从 1 开始，列按 UTF-8 字节）、`pointer`（JSON Pointer，数组从 0 开始）、`severity`、`code`、`message` 和 `hint`。例如 `manifest.json:168:21 [error:outcome-type] /story/rules/ntr.inn.night:confront/outcomes/cancel` 表示该处需要修改数组，重试延迟应仅放在事件定义中。统计时使用 `diagnostics`，`errors` 还保留加载器原始报错。
+
+Text mode lists file, line, column and fixes. JSON retains `ok`, `packs`, `errors` and adds `warnings` and `diagnostics`. Each entry includes `file`, `line`, `column` (one-based UTF-8 byte position), `pointer` (JSON Pointer with zero-based array indices), `severity`, `code`, `message` and `hint`. For example, `outcome-type` expects an array of changes; retry delays belong in the event definition. Count structured `diagnostics` separately from `errors`, which also contains raw loader messages.
+
+退出码 / Exit codes: `0` 通过（可能有警告）/ passed, possibly with warnings; `1` 错误或空目录 / invalid or empty input; `2` 未传目录 / missing argument. 默认语言漏键为错误，其他语言缺翻译和未引用的独立图可产生警告。解析失败的 JSON 只能定位首个语法错误；其他可解析的文件仍会检查。无法解析清单时须先修复清单。依赖、动态条件或上限导致无法全面检查时，修复后再次运行。
+
+Missing default text is an error. Missing translations and unlinked scene graphs can produce warnings. A malformed JSON file reports its first syntax error; other readable declarations are still checked. A broken manifest must be repaired first. Rerun after resolving dependency, parsing or analysis limits. Test dynamic game conditions separately.
 
 从 0.4.0-alpha10 起，**F8 → 常规 → 调试模式** 默认关闭，不写框架日志。开启后可使用开发者测试，并在「运行日志」选择错误、标准、详细或深度追踪。完整验收日志需要标准或更高等级。触发诊断还需在「关系模拟」开启「显示模拟判定」。
 

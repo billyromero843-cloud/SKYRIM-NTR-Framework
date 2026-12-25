@@ -1,0 +1,98 @@
+{
+  "id": "ntr.inn.night:discoverScene",
+  "entry": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "discover1"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "detail",
+      "on_error": "endIgnore"
+    },
+    {
+      "id": "detail",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "discover2"
+          },
+          "choices": [
+            {
+              "id": "note",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnNoteScent"
+              }
+            },
+            {
+              "id": "ignore",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnIgnore"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "branch",
+      "on_error": "endIgnore"
+    },
+    {
+      "id": "branch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:note",
+          "if_true": "end",
+          "if_false": "endIgnore"
+        }
+      }
+    },
+    {
+      "id": "end",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "done"
+        }
+      }
+    },
+    {
+      "id": "endIgnore",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "later"
+        }
+      }
+    }
+  ]
+}

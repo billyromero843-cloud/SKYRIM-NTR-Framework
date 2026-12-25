@@ -1,0 +1,134 @@
+{
+  "id": "ntr.inn.night:confrontScene",
+  "entry": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "confront1"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "choice",
+      "on_error": "cancel"
+    },
+    {
+      "id": "choice",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "confront2"
+          },
+          "choices": [
+            {
+              "id": "trust",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceTrust"
+              }
+            },
+            {
+              "id": "press",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choicePress"
+              }
+            },
+            {
+              "id": "investigate",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceInvestigate"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "branch",
+      "on_error": "cancel"
+    },
+    {
+      "id": "branch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:trust",
+          "if_true": "trustEnd",
+          "if_false": "branchPress"
+        }
+      }
+    },
+    {
+      "id": "branchPress",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:press",
+          "if_true": "pressEnd",
+          "if_false": "investigateEnd"
+        }
+      }
+    },
+    {
+      "id": "trustEnd",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "trust"
+        }
+      }
+    },
+    {
+      "id": "pressEnd",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "press"
+        }
+      }
+    },
+    {
+      "id": "investigateEnd",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "investigate"
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "cancel"
+        }
+      }
+    }
+  ]
+}

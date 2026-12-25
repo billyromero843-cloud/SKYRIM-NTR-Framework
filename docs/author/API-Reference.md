@@ -69,11 +69,17 @@ Use [API 0.4](API-0.4.md) for new fields and [Authoring guide](Authoring-Guide.m
 | delay / notify | game_hours / text:Text |
 | message_box | title:Text, body:Text, choices[]:{id,text:Text}, timeout_hours |
 | dialogue_line | actor_slot, text:Text, target_actor_slot?, duration_seconds?, presentation?（dialogue_overlay 或 notification） |
-| move_within_cell | actor_slot, target_slot |
+| move_within_cell | actor_slot, target_slot · alpha3：本场临时或本包永久 NPC / scene or pack-owned persistent NPC |
 | request_travel | actor_slot, target_slot, operation_slot, radius?（1–4096）, max_z?（1–120）, timeout_seconds?（1–1800） |
 | wait_operation | operation_slot, status, timeout_hours；旅行通常等 completed，演出等 running 再等 ended |
 | request_sex_lab_scene / stop_owned_sex_lab_scene | scene, actor_slots[], operation_slot / operation_slot |
 | place_resource | definition, slot, target_slot |
+| quest_npc (0.5.0-alpha2) | id, slot, target?, allow_other_cell? · [永久任务 NPC / Persistent NPCs](API-0.5.md) |
+| encounter (alpha4) | attackers[], defender, hits, health, seconds, protect, count_blocked?, require_all? |
+| quest_signal (alpha5) | signal · 触发本包 `signal.ID` 规则 / dispatch a local `signal.ID` rule |
+| inventory (alpha6) | actor_slot, item, mode (`give`, `check`, `take`), count |
+| position (alpha6) | actor_slot, target_slot, x, y |
+| parallel (alpha7) | lanes[]:{actor_slot,cue,target_slot?}, radius, max_z, seconds · [示例与限制 / Examples and limits](Scenes-0.5.md) |
 | commit_state | changes 字符串表，键以 `profile:` 开头，限非 scriptedEvent 图 |
 | end | result |
 
@@ -83,5 +89,6 @@ Use [API 0.4](API-0.4.md) for new fields and [Authoring guide](Authoring-Guide.m
 * `meeting.appointmentHours` contains lead times for guest and subject initiation, respectively. Add `crossCellHours` when the last and destination cells are known and different. Lead and crossing times allow 0–720 simulated hours; `durationHours` is 0.01–720. `arrival` and `departure` request travel. `reuseActor` preserves the live guest only at an immediate handoff. `fromEvent` recalls the last guest for the same actor and event ID. `variants` select the first matching locale-key map for dialogue nodes.
 * `eventPrototype.conditions` supports `absenceHours`, `lastKnownLocation`, `need:{id,min}` and `minStage`. `onOccurrence` contains `fact` and `familiarityDelta`. `presentation` uses `core:read_clue`, `subject_nearby`, `textPool` and `onRead`. `replaces` points to a definition of the same type in a dependency.
 * Script outcomes can use `decision`, `choice`, `knowledge` (`confirmed` or `unchanged`), `intervention`, `recovery`, `needDelta`, `mode` and `stage`. Intervention requires a source event. Recovery and intervention accept 0–100. Need deltas are integers from −100 to 100. Changing shared mode or stage requires a decision. `retryHours` defers the event without committing changes.
-* Schema 1 resource files define `npc`, `item` or `note` with a lifetime of `scene`, `event` or `persistent`. The Skyrim placement adapter supports scene NPCs and scene/persistent notes. An API type alone does not guarantee a host implementation.
+* Schema 1 resource files define `npc`, `item` or `note` with a lifetime of `scene`, `event` or `persistent`. Skyrim supports scene NPCs and scene/persistent notes via `place_resource`, and persistent NPCs via `quest_npc` since alpha2. Use the quest effect `{"dismissNpc":"localId"}` for removal.
+* alpha3: `quest.roles.guard.npc` 填本包 NPC 资源的局部 ID，动作使用 `role:guard`。 / Set `quest.roles.guard.npc` to the local NPC resource ID and use `role:guard` in `bind_actor.reference`. See [绑定人物 / Bind role](API-0.5.md).
 * Use `reserve_actor` before staging. Dialogue lasts 0.5–60 seconds. Travel radius is 1–4096, vertical tolerance 1–120 and timeout 1–1800 seconds. Wait for the matching operation receipt. `commit_state` is reserved for legacy graphs. End every path explicitly.

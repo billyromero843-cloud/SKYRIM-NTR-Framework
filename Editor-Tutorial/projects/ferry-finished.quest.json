@@ -1,0 +1,75 @@
+{
+  "id":"learn.ferry","version":"1.1.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"learn.ferry","key":"title"},
+  "texts":{
+    "zh-CN":{
+      "title":"渡口的口信",
+      "goal":"决定是否借船给渡工",
+      "question":"渡工正在等你的答复。打开任务页做出选择。",
+      "yes":"借出小船",
+      "no":"留下小船",
+      "waiting":"渡工已经出发。一小时后再听听渡口的消息。",
+      "safe":"有人把船系回了岸边。最后一批旅客已经过河。",
+      "refused":"你把船留在了岸边。渡工带着旅客绕道去了旧桥。",
+      "retry":"这次没能见到信使。脱战后找块空地，再试一次。",
+      "line":"渡船漏水了。能借你的小船送最后一批旅客过河吗？",
+      "npcName1":"渡口信使",
+      "play1":"听取口信"
+    },
+    "en-US":{
+      "title":"A Message from the Ferry",
+      "goal":"Decide whether to lend the ferryman your boat",
+      "question":"The ferryman is waiting. Choose a reply on the quest page.",
+      "yes":"Lend the boat",
+      "no":"Keep the boat",
+      "waiting":"The ferryman has left. Check back in an hour.",
+      "safe":"The boat is back at its mooring. The last travelers made it across.",
+      "refused":"You kept the boat. The ferryman led the travelers to the old bridge.",
+      "retry":"The messenger could not reach you. Leave combat and retry on open ground.",
+      "line":"The ferry is leaking. May we borrow your boat for the last crossing?",
+      "npcName1":"Ferry messenger",
+      "play1":"Hear the message"
+    }
+  },
+  "quest":{
+    "roles":{"courier":{"identity":"courier"}},
+    "variables":{"phase":{"type":"int","initial":0,"scope":"global","min":0,"max":4}},
+    "objectives":{"reply":"goal"},
+    "panels":[
+      {"label":"play1","action":"play1","visible":"phase == 0"},
+      {"label":"yes","action":"lend","visible":"phase == 1"},
+      {"label":"no","action":"keep","visible":"phase == 1"}
+    ],
+    "rules":[
+      {"on":"action.play1","if":"phase == 0","do":[{"scene":"meet"}]},
+      {"on":"scene.meet.done","if":"phase == 0","do":[
+        {"set":{"target":"phase","value":"1"}},
+        {"objective":{"id":"reply","status":"active"}},
+        {"log":"question"},{"notify":"question"}
+      ]},
+      {"on":"scene.meet.failed","if":"phase == 0","do":[{"notify":"retry"}]},
+      {"on":"action.lend","if":"phase == 1","do":[
+        {"set":{"target":"phase","value":"2"}},
+        {"objective":{"id":"reply","status":"done"}},
+        {"log":"waiting"},{"fork":{"task":"answer","hours":1}}
+      ]},
+      {"on":"action.keep","if":"phase == 1","do":[
+        {"set":{"target":"phase","value":"4"}},
+        {"objective":{"id":"reply","status":"done"}},
+        {"log":"refused"},{"notify":"refused"}
+      ]},
+      {"on":"task.answer","if":"phase == 2","do":[
+        {"set":{"target":"phase","value":"3"}},
+        {"log":"safe"},{"notify":"safe"}
+      ]}
+    ]
+  },
+  "scenes":{
+    "meet":[
+      {"kind":"waitExpr","expression":"!world.combat","hours":0.1},
+      {"kind":"spawn","name":"guest1","role":"courier","base":"Skyrim.esm:01750C","target":"player","text":"npcName1"},
+      {"kind":"face","actor":"role:courier","other":"player"},
+      {"kind":"dialogue","actor":"role:courier","text":"line","seconds":4}
+    ]
+  }
+}

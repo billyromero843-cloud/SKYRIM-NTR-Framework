@@ -21,6 +21,8 @@ impl Legacy {
 
 #[derive(Serialize, Deserialize)]
 struct Saved {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    quests: BTreeMap<String, crate::quest::State>,
     #[serde(default)]
     legacy: Vec<Legacy>,
     #[serde(default)]
@@ -204,6 +206,7 @@ impl NativeScenes {
             checkpoints.insert(id, (active.id.clone(), active.runner.checkpoint()));
         }
         serde_json::to_value(Saved {
+            quests: self.quests.states.clone(),
             legacy,
             checkpoints,
             format_version: 2,
@@ -227,6 +230,7 @@ impl NativeScenes {
         };
         simulation.restore_visitors(&self.graphs);
         if !simulation.valid(&saved.profiles)
+            || saved.quests.values().any(|s| !s.valid())
             || saved
                 .instances
                 .iter()
@@ -255,6 +259,7 @@ impl NativeScenes {
         self.completed = saved.completed;
         self.profiles = saved.profiles;
         self.simulation = simulation;
+        self.quests.states = saved.quests;
         self.checkpoints = saved.checkpoints;
         self.legacy = saved.legacy;
         self.manual = saved.manual;

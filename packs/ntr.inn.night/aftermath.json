@@ -1,0 +1,238 @@
+{
+  "id": "ntr.inn.night:aftermathScene",
+  "entry": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "after1"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "herWords",
+      "on_error": "cancel"
+    },
+    {
+      "id": "herWords",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "after2"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "choice",
+      "on_error": "cancel"
+    },
+    {
+      "id": "choice",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "after3"
+          },
+          "choices": [
+            {
+              "id": "forgive",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceForgive"
+              }
+            },
+            {
+              "id": "break",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceBreak"
+              }
+            },
+            {
+              "id": "silent",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceSilent"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "branch",
+      "on_error": "cancel"
+    },
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}},
+    {
+      "id": "branch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:forgive",
+          "if_true": "forgiveEnd",
+          "if_false": "branchBreak"
+        }
+      }
+    },
+    {
+      "id": "branchBreak",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:break",
+          "if_true": "breakEnd",
+          "if_false": "silentEnd"
+        }
+      }
+    },
+    {
+      "id": "forgiveEnd",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "endForgive"
+          },
+          "choices": [
+            {
+              "id": "forgive",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOk"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "endForgive",
+      "on_error": "cancel"
+    },
+    {
+      "id": "breakEnd",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "endBreak"
+          },
+          "choices": [
+            {
+              "id": "break",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOk"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "endBreak",
+      "on_error": "cancel"
+    },
+    {
+      "id": "silentEnd",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "endSilent"
+          },
+          "choices": [
+            {
+              "id": "silent",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOk"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "endSilent",
+      "on_error": "cancel"
+    },
+    {
+      "id": "endForgive",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "forgive"
+        }
+      }
+    },
+    {
+      "id": "endBreak",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "break"
+        }
+      }
+    },
+    {
+      "id": "endSilent",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "silent"
+        }
+      }
+    }
+  ]
+}

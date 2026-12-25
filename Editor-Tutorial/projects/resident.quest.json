@@ -1,0 +1,44 @@
+{
+  "id":"demo.resident","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"demo.resident","key":"title"},
+  "texts":{
+    "zh-CN":{
+      "title":"旧桥的守望者","npcName1":"守望者 · 莱恩",
+      "invite":"请守望者现身（首次生成）","talk":"与守望者交谈","dismiss":"送别并移除守望者",
+      "intro":"这座桥上的每一块石头，我都认得。",
+      "again":"你又回来了。河水比上次低了一些。",
+      "missing":"守望者不在附近。先请他现身，或回到他所在的区域。",
+      "record":"和守望者聊起了旧桥。"
+    },
+    "en-US":{
+      "title":"Keeper of the Old Bridge","npcName1":"Lain, the Keeper",
+      "invite":"Meet the keeper (spawn once)","talk":"Speak to the keeper","dismiss":"Dismiss and remove the keeper",
+      "intro":"I know every stone on this bridge.",
+      "again":"Back again? The water has fallen since your last visit.",
+      "missing":"The keeper is not nearby. Meet him first or return to his cell.",
+      "record":"We spoke about the old bridge."
+    }
+  },
+  "quest":{
+    "variables":{},"roles":{"watchman":{"identity":"keeper"}},"objectives":{},
+    "panels":[{"label":"invite","action":"invite"},{"label":"talk","action":"talk"},{"label":"dismiss","action":"dismiss"}],
+    "rules":[
+      {"on":"action.invite","do":[{"scene":"intro"}]},
+      {"on":"action.talk","do":[{"scene":"conversation"}]},
+      {"on":"scene.conversation.done","if":"near.watchman","do":[{"log":"record"}]},
+      {"on":"scene.conversation.failed","do":[{"notify":"missing"}]},
+      {"on":"action.dismiss","do":[{"dismissNpc":"keeper"}]}
+    ]
+  },
+  "scenes":{
+    "intro":[
+      {"kind":"permanent","name":"keeper","role":"watchman","base":"Skyrim.esm:01750C","text":"npcName1","target":"player"},
+      {"kind":"dialogue","actor":"role:watchman","text":"intro","seconds":4}
+    ],
+    "conversation":[
+      {"kind":"move","actor":"role:watchman","target":"player"},
+      {"kind":"face","actor":"role:watchman","other":"player"},
+      {"kind":"dialogue","actor":"role:watchman","text":"again","seconds":4}
+    ]
+  }
+}

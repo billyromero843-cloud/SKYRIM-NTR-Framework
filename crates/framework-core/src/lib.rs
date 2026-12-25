@@ -4,6 +4,7 @@ pub mod game_graph;
 pub mod native_scenes;
 pub mod packages;
 pub mod profiles;
+mod quest;
 mod resource_probe;
 pub mod resources;
 pub mod scene;
@@ -36,6 +37,7 @@ pub(crate) fn parse_catalog(locale: &str, json: &str) -> Result<LocaleCatalog, E
 
 #[derive(Default, Clone)]
 pub struct Runtime {
+    quests: BTreeMap<String, std::sync::Arc<quest::Program>>,
     definitions: BTreeMap<String, framework_api::content::Definition>,
     catalogs: BTreeMap<(String, String), LocaleCatalog>,
     default_locales: BTreeMap<String, String>,

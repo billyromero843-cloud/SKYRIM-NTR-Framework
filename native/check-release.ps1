@@ -38,6 +38,23 @@ try {
     } else { Write-Host 'SKIP Save39: local replay fixture missing' }
     node --test tests/*.test.cjs
     Check 'Node'
+    $fixture="target/editor-$([guid]::NewGuid())"
+    New-Item -ItemType Directory $fixture | Out-Null
+    try {
+        foreach($project in 'meeting','resident','drill','crossroads','payday','rally','ferry-finished'){
+            $source=if($project -eq 'ferry-finished'){'Editor-Tutorial/projects'}else{'tools/quest-editor'}
+            node native/export-project.cjs "$source/$project.quest.json" "$fixture/$project.zip"
+            Check 'Editor ZIP'
+            python -m zipfile -e "$fixture/$project.zip" $fixture
+            Check 'Editor extraction'
+        }
+        $env:NTR_EDITOR_FIXTURE=(Resolve-Path "$fixture/SKSE/Plugins/NTRFrameworkPacks").Path
+        cargo test --offline --locked -p framework-core --lib editor_export_ --quiet -- --ignored
+        Check 'Editor scene routes'
+    } finally {
+        Remove-Item Env:NTR_EDITOR_FIXTURE -ErrorAction SilentlyContinue
+        Remove-Item $fixture -Recurse -Force
+    }
     foreach($test in 'entrance','route_progress','snapshot'){
         g++ -std=c++23 "native/tests/$test.cpp" -o "target/$test.exe"
         Check $test

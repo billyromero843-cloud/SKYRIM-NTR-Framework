@@ -1,0 +1,63 @@
+{
+  "id": "demo.meeting",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.5.0",
+  "defaultLocale": "zh-CN",
+  "title": {"owner":"demo.meeting","key":"title"},
+  "texts": {
+    "zh-CN": {
+      "title":"门边的访客",
+      "meet":"在旅店等候访客",
+      "guest":"远方的访客",
+      "line":"路上起了雾，我差点错过这扇门。",
+      "arrived":"访客已抵达，交谈结束。",
+      "optional":"可选：与临时访客启动 SexLab",
+      "ended":"演出已结束。",
+      "off":"适配器不可用，已结束本次尝试。",
+      "skip":"已跳过演出。",
+      "failed":"行动中断，可以重新尝试。"
+    },
+    "en-US": {
+      "title":"The Visitor at the Door",
+      "meet":"Wait for a visitor at an inn",
+      "guest":"A distant visitor",
+      "line":"The mist almost made me miss this door.",
+      "arrived":"The visitor arrived and the conversation ended.",
+      "optional":"Optional: start SexLab with a temporary visitor",
+      "ended":"The scene ended.",
+      "off":"Adapter unavailable. Attempt ended.",
+      "skip":"Scene skipped.",
+      "failed":"Action interrupted. You can try again."
+    }
+  },
+  "quest": {
+    "roles":{"traveler":{"identity":"traveler"}},"variables":{},"objectives":{},
+    "panels":[{"label":"meet","action":"meet"},{"label":"optional","action":"optional"}],
+    "rules":[
+      {"on":"action.meet","do":[{"scene":"visit"}]},
+      {"on":"scene.visit.done","do":[{"log":"arrived"}]},
+      {"on":"scene.visit.failed","do":[{"log":"failed"}]},
+      {"on":"scene.visit.unavailable","do":[{"log":"off"}]},
+      {"on":"action.optional","do":[{"scene":"optional"}]},
+      {"on":"scene.optional.done","do":[{"log":"ended"}]},
+      {"on":"scene.optional.skipped","do":[{"log":"skip"}]},
+      {"on":"scene.optional.unavailable","do":[{"log":"off"}]},
+      {"on":"scene.optional.failed","do":[{"log":"failed"}]}
+    ]
+  },
+  "scenes": {
+    "visit":[
+      {"kind":"location","actor":"player","place":"LOC_INN","hours":2},
+      {"kind":"spawn","name":"visitor","role":"traveler","base":"Skyrim.esm:01750C","text":"guest","target":"nearby:door"},
+      {"kind":"travel","actor":"role:traveler","target":"player","radius":180,"maxZ":100,"seconds":90},
+      {"kind":"near","actor":"role:traveler","target":"player","radius":200,"maxZ":120,"hours":0.25},
+      {"kind":"face","actor":"role:traveler","other":"player"},
+      {"kind":"dialogue","actor":"role:traveler","text":"line","seconds":4}
+    ],
+    "optional":[
+      {"kind":"spawn","name":"visitor","base":"Skyrim.esm:01750C","text":"guest","target":"player"},
+      {"kind":"sexlab","actors":["player","temp:visitor"],"hours":6}
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id":"demo.beacon","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"en-US","title":{"owner":"demo.beacon","key":"title"},
+  "texts":{
+    "zh-CN":{
+      "title":"北塔的两盏灯","start":"北塔昨夜亮了两盏灯。守夜人却只记得点过一盏。",
+      "investigate":"查明第二盏灯的来历","dispatch":"请渡工与守夜人分头调查",
+      "sent":"渡工沿河搜索，守夜人回塔核对值夜簿。","river":"渡工在桥下找到一块烧黑的灯罩。",
+      "tower":"值夜簿少了一页，装订线却是新缝的。","count":"收到的线索",
+      "letter":"北塔的密信","read":"阅读脚边的密信，或在此查看副本",
+      "body":"“我点了第二盏灯，让逃难的人认得渡口。请别把名字交给卫兵。”——渡工",
+      "publish":"将原信交给卫兵","protect":"只报告渡口的位置",
+      "public":"卫兵拿走了信。次夜，渡口一片漆黑。","private":"你留下了名字。次夜，两盏灯又亮了。",
+      "bond":"守夜人对渡工的信任","ready":"两份口供已送到。请查看脚边的密信。",
+      "ally":"有人替渡工作证。","decide":"决定如何处置密信"
+    },
+    "en-US":{
+      "title":"Two Lights at North Tower","start":"Two lamps burned at the tower last night. The watchman remembers lighting only one.",
+      "investigate":"Trace the second light","dispatch":"Send the ferryman and watchman to investigate",
+      "sent":"The ferryman searches the river. The watchman checks the tower log.","river":"The ferryman finds a scorched lamp shade under the bridge.",
+      "tower":"A page is missing. The log has been stitched back together.","count":"Clues received",
+      "letter":"A sealed letter from North Tower","read":"Read the letter at your feet or view the copy here",
+      "body":"“I lit the second lamp so refugees could find the crossing. Keep my name from the guards.” — The ferryman",
+      "publish":"Hand the original to the guards","protect":"Report only the crossing",
+      "public":"The guards take the letter. The crossing goes dark the next night.","private":"You withhold the name. Both lights return the next night.",
+      "bond":"The watchman's trust in the ferryman","ready":"Both reports are in. Look for a letter at your feet.",
+      "ally":"A witness speaks for the ferryman.","decide":"Decide what to tell the guards"
+    }
+  },
+  "quest":{
+    "roles":{"guard":{"identity":"watchman"},"boat":{"identity":"boatman"}},
+    "variables":{
+      "trust":{"scope":"pair","type":"float","initial":40,"min":0,"max":100},
+      "clues":{"initial":0,"min":0,"max":2},"sent":{"initial":false},"ending":{"initial":""}
+    },
+    "objectives":{"find":"investigate","choice":"decide"},
+    "panels":[
+      {"label":"dispatch","action":"send","visible":"!sent"},
+      {"label":"count","value":"clues","max":2},
+      {"label":"bond","value":"guard.boat.trust","max":100},
+      {"label":"read","action":"copy","visible":"clues == 2 && objective.choice == \"hidden\""},
+      {"label":"publish","action":"publish","visible":"objective.choice == \"active\""},
+      {"label":"protect","action":"protect","visible":"objective.choice == \"active\""}
+    ],
+    "rules":[
+      {"on":"start","do":[{"objective":{"id":"find","status":"active"}},{"log":"start"}]},
+      {"on":"action.send","if":"!sent","do":[
+        {"set":{"target":"sent","value":"true"}},{"log":"sent"},
+        {"fork":{"task":"river","hours":1}},{"fork":{"task":"tower","hours":2}},
+        {"join":{"tasks":["river","tower"],"signal":"ready"}}
+      ]},
+      {"on":"task.river","do":[{"log":"river"},{"set":{"target":"clues","value":"clues + 1"}}]},
+      {"on":"task.tower","do":[{"log":"tower"},{"set":{"target":"clues","value":"clues + 1"}}]},
+      {"on":"signal.ready","do":[{"notify":"ready"},{"place":{"id":"letter","title":"letter","body":"body"}}]},
+      {"on":"action.copy","do":[{"emit":"read"}]},
+      {"on":"note.letter","do":[{"emit":"read"}]},
+      {"on":"signal.read","if":"clues == 2 && objective.choice == \"hidden\"","do":[
+        {"log":"body"},{"remove":"letter"},{"objective":{"id":"find","status":"done"}},{"objective":{"id":"choice","status":"active"}}
+      ]},
+      {"on":"mod.witness","if":"event.data == \"confirm\" && ending == \"\"","do":[{"log":"ally"},{"set":{"target":"guard.boat.trust","value":"guard.boat.trust + 5"}}]},
+      {"on":"action.publish","do":[{"set":{"target":"ending","value":"\"public\""}},{"set":{"target":"guard.boat.trust","value":"guard.boat.trust - 25"}},{"log":"public"}]},
+      {"on":"action.protect","do":[{"set":{"target":"ending","value":"\"private\""}},{"set":{"target":"guard.boat.trust","value":"guard.boat.trust + 25"}},{"log":"private"}]},
+      {"on":"change.ending","do":[{"objective":{"id":"choice","status":"done"}},{"send":"finished"}]}
+    ]
+  }
+}

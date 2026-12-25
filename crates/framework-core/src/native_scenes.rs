@@ -2,6 +2,7 @@
 mod developer;
 mod director;
 mod persistence;
+mod quests;
 mod tracking;
 mod verification;
 mod visit;
@@ -32,6 +33,7 @@ pub(crate) type Native = unsafe extern "C" fn(u32, u32, u32, *const c_char, *con
 
 #[derive(Default)]
 pub(crate) struct NativeScenes {
+    quests: quests::Session,
     verification_root: std::path::PathBuf,
     load_errors: Vec<String>,
     verification: Option<verification::Run>,
@@ -352,6 +354,8 @@ impl NativeScenes {
         self.check_test_cleanup();
         self.check_verification_time(locale);
         if !enabled {
+            self.quests.active = false;
+            self.quests.context.fields.clear();
             if self.handoff.take().is_some() {
                 if let Some(native) = self.native {
                     self.resources
@@ -373,6 +377,7 @@ impl NativeScenes {
             interior,
         );
         self.graphs.world.skills = call(native, 37, 0, 0, "", "").unwrap_or_default();
+        self.advance_quests(cell, location, elapsed, locale, native);
         self.advance_simulation(elapsed, native);
         self.drain_logs();
         if self.log_level >= 2 && (self.cleanup_ticks % 10 == 1 || elapsed >= 1.) {
@@ -608,7 +613,12 @@ impl NativeScenes {
         let meeting = active
             .event_id
             .and_then(|id| self.simulation.meeting(id, &self.graphs));
+        let mut effects = None;
         let mut host = Host {
+            effects: &mut effects,
+            resample: &mut self.quests.sampled,
+            quest_context: &self.quests.context,
+            quests: &mut self.quests.states,
             world: self.graphs.world,
             verification_id: self.verification.as_ref().map(|run| run.id),
             require_door: active
@@ -645,6 +655,7 @@ impl NativeScenes {
             },
             runtime: &self.graphs.runtime,
             resources: &mut self.resources,
+            quarantine: &self.quarantine,
             native,
             locale,
             pending_choice: &mut self.pending_choice,
@@ -810,10 +821,25 @@ impl NativeScenes {
                 let ok = matches!(status,SceneStatus::Completed(result) if result=="done" || result=="tested");
                 self.dev.finish(self.sequence, ok);
             }
+            let signal = match status {
+                SceneStatus::Completed(result) if !active.runner.fault => active
+                    .id
+                    .split_once(':')
+                    .filter(|(p, _)| self.quests.states.contains_key(*p))
+                    .map(|(p, g)| (p.to_string(), format!("scene.{g}.{result}"))),
+                _ => None,
+            };
             self.active = None;
+            if let Some((pack, event)) = signal {
+                self.quests.sampled = true;
+                self.quest_signal(&pack, &event, "", locale);
+            }
             if self.handoff.is_none() {
                 self.scene_target = None;
             }
+        }
+        if let Some((pack, requests)) = effects {
+            self.apply_quest(&pack, Ok(requests), locale);
         }
         if let Some((sub, response, stage_changed)) = transition {
             if let Some(choice) = response.as_deref() {
@@ -1128,6 +1154,10 @@ impl NativeScenes {
             }
             let mut transition = None;
             let mut host = Host {
+                resample: &mut self.quests.sampled,
+                quest_context: &self.quests.context,
+                effects: &mut None,
+                quests: &mut self.quests.states,
                 world: self.graphs.world,
                 verification_id: None,
                 require_door: false,
@@ -1145,6 +1175,7 @@ impl NativeScenes {
                 rival: None,
                 runtime: &self.graphs.runtime,
                 resources: &mut self.resources,
+                quarantine: &self.quarantine,
                 native,
                 locale,
                 pending_choice: &mut self.pending_choice,
@@ -1165,6 +1196,7 @@ impl NativeScenes {
         }
     }
     pub fn reset(&mut self) {
+        self.quests = Default::default();
         self.abort_verification("load_or_revert");
         self.visit = Default::default();
         self.dev = Default::default();
@@ -1243,7 +1275,17 @@ impl NativeScenes {
                     .strip_prefix("clue:")
                     .and_then(|s| s.parse().ok())
                     .is_some_and(|id| !self.simulation.unread(id));
-                (stale || read).then(|| i.key.clone())
+                let removed = i.key.scope.strip_prefix("quest:").is_some_and(|id| {
+                    !self.graphs.package_enabled(id)
+                        || !self.graphs.runtime.quests.contains_key(id)
+                        || !self
+                            .quests
+                            .states
+                            .get(id)
+                            .is_some_and(|s| s.notes.contains_key(&i.key.slot))
+                });
+                let dismissed = i.key.scope.starts_with("retiring:") && self.active.is_none();
+                (stale || read || removed || dismissed).then(|| i.key.clone())
             })
             .take(32)
             .collect();
@@ -1267,6 +1309,7 @@ impl NativeScenes {
         }
     }
     pub(crate) fn set_disabled_packs(&mut self, preferences: &BTreeSet<String>, locale: &str) {
+        self.quests.sampled = true;
         self.simulation.invalidate();
         self.graphs.set_disabled(preferences);
         if (self.dev.running && !self.graphs.package_enabled(&self.dev.owner))
@@ -1306,6 +1349,23 @@ impl NativeScenes {
         }
         let owned = |s: &str| s.split_once(':').is_some_and(|(k, _)| k == pack);
         let removed = self.simulation.purge_pack(pack, reset);
+        if reset {
+            self.quests.states.remove(pack);
+            let scope = format!("npc:{pack}");
+            let ids: Vec<_> = self
+                .resources
+                .entries()
+                .filter(|i| i.key.scope == scope)
+                .map(|i| i.key.slot.clone())
+                .collect();
+            for id in ids {
+                self.resources.retire_npc(pack, &id);
+            }
+            self.quests.sampled = true;
+            self.quests.errors.remove(pack);
+        } else if let Some(s) = self.quests.states.get_mut(pack) {
+            s.clear_tasks();
+        }
         self.checkpoints.retain(|id, _| !removed.contains(id));
         if self
             .note_receipt
@@ -1368,6 +1428,9 @@ impl NativeScenes {
             self.legacy.clear();
             self.checkpoints.clear();
             self.simulation.clear_events();
+            for s in self.quests.states.values_mut() {
+                s.clear_tasks();
+            }
             self.cleanup_interrupted();
             self.report(
                 2,
@@ -1506,6 +1569,12 @@ impl NativeScenes {
             .resources
             .read_note(&self.graphs.runtime, &instance.key, locale)
             .ok()?;
+        if let Some(owner) = instance.key.scope.strip_prefix("quest:") {
+            let pack = owner.to_owned();
+            let event = format!("note.{}", instance.key.slot);
+            self.quest_signal(&pack, &event, "", locale);
+            return Some(json!({"title":title,"body":body}));
+        }
         if let Some(eid) = instance
             .key
             .scope
@@ -1578,7 +1647,12 @@ impl ResourceHost for World {
             }
             ResourceDefinition::Item(item) => &item.template,
         };
-        if call(self.0, 4, id, template.form_id, &template.plugin, "")? != 0 {
+        let command = if instance.key.scope.starts_with("retiring:") {
+            42
+        } else {
+            4
+        };
+        if call(self.0, command, id, template.form_id, &template.plugin, "")? != 0 {
             Ok(())
         } else {
             Err("Skyrim refused resource cleanup".into())
@@ -1586,6 +1660,10 @@ impl ResourceHost for World {
     }
 }
 struct Host<'a> {
+    resample: &'a mut bool,
+    quest_context: &'a crate::quest::Context,
+    effects: &'a mut Option<(String, Vec<crate::quest::Output>)>,
+    quests: &'a mut BTreeMap<String, crate::quest::State>,
     world: crate::game_graph::WorldSample,
     verification_id: Option<u64>,
     require_door: bool,
@@ -1603,6 +1681,7 @@ struct Host<'a> {
     rival: Option<&'a crate::simulation::Rival>,
     runtime: &'a crate::Runtime,
     resources: &'a mut ResourceInstances,
+    quarantine: &'a [Instance],
     native: Native,
     locale: &'a str,
     pending_choice: &'a mut Option<OperationId>,
@@ -1616,7 +1695,74 @@ struct Host<'a> {
     transition: &'a mut Option<(Subject, Option<String>, bool)>,
     scope: String,
 }
+impl Host<'_> {
+    fn owns_actor(&self, actor: &ActorId) -> bool {
+        self.resources.entries().any(|i| {
+            if i.reference != actor.0 {
+                return false;
+            }
+            let ResourceDefinition::Npc(n) = &i.definition else {
+                return false;
+            };
+            if n.lifetime == Lifetime::Scene {
+                return i.key.scope == self.scope;
+            }
+            n.lifetime == Lifetime::Persistent
+                && i.key.scope == format!("npc:{}", self.owner)
+                && self.quests.contains_key(self.owner)
+                && self.npcs().find(self.owner, &i.key.slot) == dynamic_id(&actor.0)
+        })
+    }
+}
 impl SceneHost for Host<'_> {
+    fn inventory(
+        &mut self,
+        actor: &ActorId,
+        item: &str,
+        mode: &str,
+        count: u16,
+    ) -> Result<(), String> {
+        let key = ActorKey::parse(item).map_err(|_| "invalid item")?;
+        if call(
+            self.native,
+            47,
+            actor.0.parse().map_err(|_| "invalid actor")?,
+            key.form_id,
+            &key.plugin,
+            &format!("{mode}:{count}"),
+        )? != 1
+        {
+            return Err("inventory check or transfer failed".into());
+        }
+        Ok(())
+    }
+    fn position(&mut self, actor: &ActorId, target: &str, x: i16, y: i16) -> Result<(), String> {
+        if !self.owns_actor(actor)
+            || call(
+                self.native,
+                48,
+                dynamic_id(&actor.0).ok_or("not dynamic")?,
+                target.parse().map_err(|_| "invalid marker")?,
+                &format!("{x}:{y}"),
+                "",
+            )? != 1
+        {
+            return Err("unsafe position or unavailable actor".into());
+        }
+        *self.resample = true;
+        Ok(())
+    }
+    fn signal(&mut self, signal: &str) -> Result<(), String> {
+        let program = self
+            .runtime
+            .quests
+            .get(self.owner)
+            .ok_or("quest program missing")?;
+        let state = self.quests.get_mut(self.owner).ok_or("inactive quest")?;
+        let requests = program.dispatch(state, self.quest_context, &format!("signal.{signal}"))?;
+        *self.effects = Some((self.owner.to_owned(), requests));
+        Ok(())
+    }
     fn guest_available(&self, a: &ActorId) -> bool {
         a.0.parse::<u32>().is_ok_and(|id| {
             self.subject.is_none_or(|s| s.reference != id)
@@ -1696,6 +1842,11 @@ impl SceneHost for Host<'_> {
                 return Err("could not open scene choice view".into());
             }
             HostCommand::Stage { actor, cue, target } => {
+                if !matches!(cue.as_str(), "face" | "look" | "clearLook")
+                    && !self.owns_actor(&actor)
+                {
+                    return Err("cue requires an owned NPC".into());
+                }
                 if cue=="sit" && !self.resources.entries().any(|i|i.key.scope==self.scope && i.reference==actor.0 && matches!(&i.definition,ResourceDefinition::Npc(n) if n.lifetime==Lifetime::Scene)){
                     return Err("seat requires an owned scene NPC".into());
                 }
@@ -1712,14 +1863,20 @@ impl SceneHost for Host<'_> {
                     "",
                 )?
             }
-            HostCommand::MoveWithinCell { actor, target } => call(
-                self.native,
-                5,
-                dynamic_id(&actor.0).ok_or("move requires an owned actor")?,
-                target.parse().map_err(|_| "invalid target")?,
-                "",
-                "",
-            )?,
+            HostCommand::MoveWithinCell { actor, target } => {
+                if !self.owns_actor(&actor) {
+                    return Err("move requires an NPC owned by this scene or quest".into());
+                }
+                *self.resample = true;
+                call(
+                    self.native,
+                    5,
+                    dynamic_id(&actor.0).ok_or("move requires an owned actor")?,
+                    target.parse().map_err(|_| "invalid target")?,
+                    "",
+                    "",
+                )?
+            }
             HostCommand::Travel {
                 actor,
                 target,
@@ -1853,6 +2010,34 @@ impl SceneHost for Host<'_> {
         }
     }
     fn evaluate(&self, predicate: &str, last: Option<&str>) -> Result<bool, String> {
+        if let Some(result) = predicate.strip_prefix("battle:") {
+            let code = call(self.native, 44, 0, 0, "", "")?;
+            if !(1..=7).contains(&code) {
+                return Err("combat unavailable or could not disengage".into());
+            }
+            return Ok(match result {
+                "ready" => code != 1,
+                "condition" => code == 2,
+                "timeout" => code == 3,
+                "interrupted" => code == 4,
+                "victory" => code == 5,
+                "defeat" => code == 6,
+                "escaped" => code == 7,
+                _ => return Err("unknown battle result".into()),
+            });
+        }
+        if let Some(source) = predicate.strip_prefix("quest:") {
+            let p = self
+                .runtime
+                .quests
+                .get(self.owner)
+                .ok_or("quest program missing")?;
+            return p.condition(
+                self.quests.get(self.owner).ok_or("quest not active")?,
+                self.quest_context,
+                source,
+            );
+        }
         if let Some(skill) = predicate.strip_prefix("skill:") {
             let (name, min) = skill.split_once(':').ok_or("invalid check")?;
             return Ok(self.world.skill(name).ok_or("skill unavailable")?
@@ -2069,6 +2254,29 @@ impl SceneHost for Host<'_> {
         }
     }
     fn bind_actor_ref(&self, reference: &str, allow_other_cell: bool) -> Result<ActorId, String> {
+        let reference = if let Some(role) = reference.strip_prefix("role:") {
+            if let Some(id) = self
+                .runtime
+                .quests
+                .get(self.owner)
+                .and_then(|p| p.npc_role(role))
+            {
+                let actor = self
+                    .npcs()
+                    .find(self.owner, id)
+                    .ok_or("spawned role is unavailable")?;
+                if call(self.native, 10, actor, u32::from(allow_other_cell), "", "")? != 1 {
+                    return Err("spawned role is outside the allowed area".into());
+                }
+                return Ok(ActorId(actor.to_string()));
+            }
+            self.quests
+                .get(self.owner)
+                .and_then(|s| s.binding(role))
+                .ok_or("quest role unavailable")?
+        } else {
+            reference
+        };
         let id = self.bind_ref(reference)?;
         if call(
             self.native,
@@ -2094,6 +2302,41 @@ impl SceneHost for Host<'_> {
         };
         call(self.native, 18, id, 0, tag, "").is_ok_and(|result| result != 0)
     }
+    fn encounter(
+        &mut self,
+        e: &framework_api::scene::Encounter,
+        actors: &BTreeMap<String, ActorId>,
+    ) -> Result<(), String> {
+        let id = |slot: &str| {
+            actors
+                .get(slot)
+                .and_then(|a| a.0.parse::<u32>().ok())
+                .ok_or("unbound combat actor")
+        };
+        let target = id(&e.defender)?;
+        let mut ids = BTreeSet::new();
+        for slot in &e.attackers {
+            let actor = id(slot)?;
+            if actor==target || !ids.insert(actor) || !self.resources.entries().any(|i|i.key.scope==self.scope && dynamic_id(&i.reference)==Some(actor) && matches!(&i.definition,ResourceDefinition::Npc(n) if n.lifetime==Lifetime::Scene)){
+                return Err("attackers must be distinct temporary actors owned by this scene".into())
+            }
+        }
+        let flags =
+            u32::from(e.protect) | u32::from(e.count_blocked) << 1 | u32::from(e.require_all) << 2;
+        let list = ids.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+        if call(
+            self.native,
+            43,
+            target,
+            flags,
+            &list,
+            &format!("{}:{}:{}", e.hits, e.health, e.seconds),
+        )? != 1
+        {
+            return Err("combat participants unavailable".into());
+        }
+        Ok(())
+    }
     fn evaluate_wait(
         &self,
         predicate: &str,
@@ -2102,6 +2345,38 @@ impl SceneHost for Host<'_> {
     ) -> Result<bool, String> {
         let fields: Vec<_> = predicate.split(':').collect();
         match fields.as_slice() {
+            ["cell", slot, plugin, hex] => {
+                let key =
+                    ActorKey::parse(&format!("{plugin}:{hex}")).map_err(|_| "invalid cell")?;
+                let actor = actors
+                    .get(*slot)
+                    .ok_or("unbound cell actor")?
+                    .0
+                    .parse()
+                    .map_err(|_| "invalid actor")?;
+                match call(self.native, 49, actor, key.form_id, &key.plugin, "")? {
+                    1 => Ok(true),
+                    2 => Ok(false),
+                    _ => Err("cell unavailable".into()),
+                }
+            }
+            ["stat", slot, name, op, value] => {
+                let actor = actors
+                    .get(*slot)
+                    .ok_or("unbound stat actor")?
+                    .0
+                    .parse()
+                    .map_err(|_| "invalid actor")?;
+                let pct = call(self.native, 46, actor, 0, name, "")?
+                    .checked_sub(1)
+                    .ok_or("stat unavailable")?;
+                let threshold = value.parse::<u32>().map_err(|_| "invalid percentage")?;
+                Ok(if *op == "le" {
+                    pct <= threshold
+                } else {
+                    pct >= threshold
+                })
+            }
             ["location", tag] => Ok(self.location_matches(None, tag)),
             ["location", slot, tag] => {
                 Ok(self.location_matches(Some(actors.get(*slot).ok_or("unbound actor")?), tag))
@@ -2156,6 +2431,73 @@ impl SceneHost for Host<'_> {
             let _ = call(self.native, 25, id, 0, "", "");
         }
     }
+    fn quest_npc(
+        &mut self,
+        id: &str,
+        target: Option<&str>,
+        cross: bool,
+    ) -> Result<ActorId, String> {
+        let definition = format!("{}:{id}", self.owner);
+        let Some(ResourceDefinition::Npc(spec)) = self.runtime.resource(&definition) else {
+            return Err("unknown quest NPC".into());
+        };
+        if !self.runtime.quests.contains_key(self.owner)
+            || !self.quests.contains_key(self.owner)
+            || !crate::quest::ident(id)
+            || spec.lifetime != Lifetime::Persistent
+            || spec.recreate_if_missing
+        {
+            return Err("invalid quest NPC owner or lifetime".into());
+        }
+        let key = InstanceKey {
+            scope: format!("npc:{}", self.owner),
+            slot: id.into(),
+        };
+        let pending = InstanceKey {
+            scope: format!("retiring:{}", self.owner),
+            slot: id.into(),
+        };
+        if self
+            .quarantine
+            .iter()
+            .any(|i| i.key == key || i.key == pending)
+            || self.resources.get(&pending).is_some()
+        {
+            return Err("quest NPC awaiting cleanup or isolated after load".into());
+        }
+        if self.resources.get(&key).is_some() {
+            let actor = self
+                .npcs()
+                .find(self.owner, id)
+                .ok_or("invalid quest NPC reference")?;
+            if call(self.native, 10, actor, u32::from(cross), "", "")? != 1 {
+                return Err("quest NPC unavailable or template changed".into());
+            }
+            return Ok(ActorId(actor.to_string()));
+        }
+        let target = target.ok_or("quest NPC has not been created")?;
+        if self
+            .resources
+            .entries()
+            .chain(self.quarantine)
+            .filter(|i| i.key.scope == key.scope || i.key.scope == pending.scope)
+            .count()
+            >= 32
+        {
+            return Err("quest NPC limit reached".into());
+        }
+        let anchor = self.bind_ref(target)?;
+        *self.resample = true;
+        let actor = self.resources.create(
+            self.runtime,
+            &mut World(self.native),
+            key,
+            &definition,
+            &anchor,
+            self.locale,
+        )?;
+        Ok(ActorId(actor.reference.clone()))
+    }
     fn place_resource(
         &mut self,
         definition: &str,
@@ -2202,6 +2544,9 @@ impl SceneHost for Host<'_> {
         {
             return Err("resource scope capacity reached".into());
         }
+        if matches!(definition_record, ResourceDefinition::Npc(_)) {
+            *self.resample = true;
+        }
         let id = self.resources.create(
             self.runtime,
             &mut World(self.native),
@@ -2217,6 +2562,7 @@ impl SceneHost for Host<'_> {
             .then(|| ActorId(id.reference.clone())))
     }
     fn release_scene_resources(&mut self) -> Result<(), String> {
+        let _ = call(self.native, 45, 0, 0, "", "");
         if let Some(next) = self.handoff.take() {
             if self
                 .resources

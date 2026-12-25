@@ -1,0 +1,127 @@
+{
+  "id": "ntr.inn.night:trustPath",
+  "entry": "return",
+  "nodes": [
+    {
+      "id": "return",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "trust1"
+          },
+          "choices": [
+            {
+              "id": "listen",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnListen"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "story",
+      "on_error": "cancel"
+    },
+    {
+      "id": "story",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "trust2"
+          },
+          "choices": [
+            {
+              "id": "next",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnContinue"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "evidence",
+      "on_error": "cancel"
+    },
+    {
+      "id": "evidence",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "trust3"
+          },
+          "choices": [
+            {
+              "id": "accept",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceAccept"
+              }
+            },
+            {
+              "id": "doubt",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceDoubt"
+              }
+            }
+          ],
+          "timeout_hours": 2
+        }
+      },
+      "next": "branch",
+      "on_error": "cancel"
+    },
+    {
+      "id": "branch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:accept",
+          "if_true": "endAccept",
+          "if_false": "endDoubt"
+        }
+      }
+    },
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}},
+    {
+      "id": "endAccept",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "accept"
+        }
+      }
+    },
+    {
+      "id": "endDoubt",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "doubt"
+        }
+      }
+    }
+  ]
+}

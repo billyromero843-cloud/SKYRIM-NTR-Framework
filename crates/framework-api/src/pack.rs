@@ -26,7 +26,14 @@ pub struct PackageManifest {
     pub resources: Vec<String>,
     #[serde(default)]
     pub graphs: Vec<String>,
+    #[serde(default)]
     pub locales: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub texts: BTreeMap<String, BTreeMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chapters: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest: Option<crate::quest::Quest>,
     #[serde(default)]
     pub hooks: Vec<HookBinding>,
     #[serde(default)]

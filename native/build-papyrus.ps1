@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $out=(Resolve-Path $out).Path
 $flags=Join-Path $Sources 'TESV_Papyrus_Flags.flg'
 $hashes=@{}
-foreach($name in 'NTRSexLabBridge','NTRTravelBridge'){
+foreach($name in 'NTRSexLabBridge','NTRTravelBridge','NTRCombatBridge'){
     $src="$PSScriptRoot/papyrus/$name.psc"
     $hashes["$name.psc"]=(Get-FileHash $src).Hash
     & $Compiler $src "-i=$PSScriptRoot\papyrus;$Sources\Source;$Sources;$Extra" "-o=$out" "-f=$flags"

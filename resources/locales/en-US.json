@@ -44,7 +44,7 @@
     "ui.packs.help": "New packs start off. Click Author rules to allow one-time scenes to repeat on the next eligible trigger. Standalone scenes require at least one simulated hour away before returning. Settings apply to this save.",
     "events.title":"Save cleanup",
     "events.restart":"Restart story",
-    "events.restartWarning":"Clear this pack's story state, endings, variables, pending events, history and trigger locks? Relationships and identities remain. World changes are not rolled back. Save separately first.",
+    "events.restartWarning":"Clear this pack's story state, endings, variables, pending events, history and trigger locks, and remove its persistent quest NPCs? Relationship records remain. Other world changes are not rolled back. Save separately first.",
     "events.restarted":"Story reset. Save in a new slot to keep changes.",
     "events.purge":"Clear events",
     "events.purgeWarning":"Discard this pack's pending events, appointments, checkpoints and history? Story state and completion flags remain. Save separately first.",

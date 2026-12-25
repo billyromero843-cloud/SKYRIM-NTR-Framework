@@ -1,0 +1,31 @@
+{
+  "id":"demo.rally","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"demo.rally","key":"title"},
+  "texts":{
+    "zh-CN":{"title":"山口集结","start":"在空地召集两名斥候","west":"西哨","east":"东哨","ask":"两人都到了。现在听取汇报吗？","yes":"听取汇报","no":"让他们归队","line":"山口以北没有动静，今晚可以通行。","done":"斥候已归队。","failed":"集结中断。请到空旷平地再试。","off":"旅行适配器未就绪。"},
+    "en-US":{"title":"Rally at the Pass","start":"Call two scouts in a clearing","west":"West scout","east":"East scout","ask":"Both scouts are here. Hear their report?","yes":"Listen","no":"Dismiss them","line":"All quiet north of the pass. We can cross tonight.","done":"The scouts have returned.","failed":"Rally interrupted. Try again on level ground.","off":"Travel adapter unavailable."}
+  },
+  "quest":{"panels":[{"action":"start","label":"start"}],"rules":[
+    {"on":"action.start","do":[{"scene":"rally"}]},
+    {"on":"scene.rally.done","do":[{"log":"done"}]},
+    {"on":"scene.rally.failed","do":[{"log":"failed"}]},
+    {"on":"scene.rally.unavailable","do":[{"log":"off"}]}
+  ]},
+  "scenes":{"rally":[
+    {"kind":"spawn","name":"west","base":"Skyrim.esm:01750C","text":"west","target":"player"},
+    {"kind":"position","actor":"temp:west","target":"player","x":-350,"y":100},
+    {"kind":"spawn","name":"east","base":"Skyrim.esm:01750C","text":"east","target":"player"},
+    {"kind":"position","actor":"temp:east","target":"player","x":350,"y":100},
+    {"kind":"parallel","seconds":90,"radius":180,"maxZ":100,"lanes":[
+      {"actor":"temp:west","cue":"travel","target":"player"},
+      {"actor":"temp:east","cue":"travel","target":"player"}]},
+    {"kind":"parallel","seconds":90,"radius":180,"maxZ":100,"lanes":[
+      {"actor":"temp:west","cue":"face","other":"player"},
+      {"actor":"temp:east","cue":"look","other":"temp:west"}]},
+    {"kind":"choice","prompt":"ask","yes":"yes","no":"no","to":"home"},
+    {"kind":"dialogue","actor":"temp:west","text":"line","seconds":4},
+    {"kind":"mark","label":"home"},
+    {"kind":"release","actor":"temp:east"},
+    {"kind":"release","actor":"temp:west"}
+  ]}
+}

@@ -1,0 +1,60 @@
+name: 故障报告 / Bug report
+description: 崩溃、任务卡住、编辑器或验证器出错 / Crash, stuck quest, editor or validator problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        可用中文或英文。请先搜索已有问题，每条报告只写一个问题。
+        English or Chinese is welcome. Search existing issues first and report one problem at a time.
+        [安装和已知限制 / Setup and known limitations](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/blob/main/docs/public/README.md)
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出错环节 / Area
+      options:
+        - 安装、启动、F8 / Setup, startup or F8
+        - 剧情、关系、存读档 / Story, relationships or saves
+        - 人物、战斗、寻路、清理 / Actors, combat, travel or cleanup
+        - 编辑器、导出、验证器 / Editor, export or packcheck
+        - 可选适配器 / Optional adapter
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 版本与环境 / Versions and setup
+      description: 框架或作者包版本、任务 ID 和版本。游戏问题写 SE、SKSE、Magelight、相关模组和是否升级；编辑器问题写浏览器。 / Include framework or kit, pack ID and version, game builds, related mods and upgrade history, or browser for editor issues.
+      placeholder: "0.5.0-alpha7; learn.ferry 1.1.0; SE 1.5.97; SKSE 2.0.20; Magelight UI 1.7.1; MO2; new test save"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何重现 / Steps to reproduce
+      description: 从哪个存档、任务阶段或工程开始？是否每次发生？ / Include the starting save, stage or project and how often it happens.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为 / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果和错误提示 / Actual result and error text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 可选的脱敏诊断 / Optional redacted diagnostics
+      description: |
+        F8 → 常规 → 调试模式，运行日志选标准。仅贴游戏目录 NTRFramework.jsonl 的相关行，或 packcheck 的 code、pointer、hint。
+        F8 → General → Debug mode, Runtime logs → Standard. Paste relevant lines or packcheck diagnostics only. Remove names, paths, secrets and private content. 请勿上传存档 / No save files.

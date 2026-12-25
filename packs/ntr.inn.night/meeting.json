@@ -1,0 +1,325 @@
+{
+  "id": "ntr.inn.night:meetingScene",
+  "entry": "arrive",
+  "nodes": [
+    {
+      "id": "arrive",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meet1"
+          },
+          "choices": [
+            {
+              "id": "approach",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnApproachDoor"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "hear",
+      "on_error": "cancel"
+    },
+    {
+      "id": "hear",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meet2"
+          },
+          "choices": [
+            {
+              "id": "open",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOpenDoor"
+              }
+            },
+            {
+              "id": "leave",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnLeaveQuiet"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "openBranch",
+      "on_error": "cancel"
+    },
+    {
+      "id": "openBranch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:open",
+          "if_true": "see",
+          "if_false": "leaveEnd"
+        }
+      }
+    },
+    {
+      "id": "see",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meet3"
+          },
+          "choices": [
+            {
+              "id": "watch",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceWatch"
+              }
+            },
+            {
+              "id": "interrupt",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "choiceInterrupt"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "actionBranch",
+      "on_error": "cancel"
+    },
+    {
+      "id": "actionBranch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:watch",
+          "if_true": "checkSex",
+          "if_false": "interruptEnd"
+        }
+      }
+    },
+    {
+      "id": "checkSex",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "capability:sexlab",
+          "if_true": "bindSubject",
+          "if_false": "noSexLab"
+        }
+      }
+    },
+    {"id":"bindSubject","action":{"type":"bind_actor","data":{"slot":"subject"}},"next":"hold","on_error":"noSexLab"},
+    {"id":"hold","action":{"type":"reserve_actor","data":{"actor_slot":"subject"}},"next":"anchor","on_error":"noSexLab"},
+    {"id":"anchor","action":{"type":"bind_ref","data":{"slot":"origin","reference":"player"}},"next":"visitor","on_error":"noSexLab"},
+    {"id":"visitor","action":{"type":"place_resource","data":{"definition":"ntr.inn.night:visitor","slot":"visitor","target_slot":"origin"}},"next":"loadVisitor","on_error":"noSexLab"},
+    {"id":"loadVisitor","action":{"type":"delay","data":{"game_hours":0.01}},"next":"holdVisitor"},
+    {"id":"holdVisitor","action":{"type":"reserve_actor","data":{"actor_slot":"visitor"}},"next":"startSex","on_error":"noSexLab"},
+    {
+      "id": "startSex",
+      "action": {
+        "type": "request_sex_lab_scene",
+        "data": {
+          "scene": "innMeeting",
+          "actor_slots": [
+            "subject",
+            "visitor"
+          ],
+          "operation_slot": "sexOp"
+        }
+      },
+      "next": "waitRun",
+      "on_error": "noSexLab"
+    },
+    {
+      "id": "waitRun",
+      "action": {
+        "type": "wait_operation",
+        "data": {
+          "operation_slot": "sexOp",
+          "status": "running",
+          "timeout_hours": 0.15
+        }
+      },
+      "next": "waitEnd",
+      "on_error": "noSexLab"
+    },
+    {
+      "id": "waitEnd",
+      "action": {
+        "type": "wait_operation",
+        "data": {
+          "operation_slot": "sexOp",
+          "status": "ended",
+          "timeout_hours": 2.5
+        }
+      },
+      "next": "afterSex",
+      "on_error": "noSexLab"
+    },
+    {
+      "id": "afterSex",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meetAfterSex"
+          },
+          "choices": [
+            {
+              "id": "watch",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnAfterSex"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "watchEnd",
+      "on_error": "cancel"
+    },
+    {
+      "id": "noSexLab",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meetNoSexLab"
+          },
+          "choices": [
+            {
+              "id": "watch",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOk"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "watchEnd",
+      "on_error": "cancel"
+    },
+    {
+      "id": "interruptEnd",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meetInterrupt"
+          },
+          "choices": [
+            {
+              "id": "interrupt",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnUnderstood"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "endInterrupt",
+      "on_error": "cancel"
+    },
+    {
+      "id": "leaveEnd",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "ntr.inn.night",
+            "key": "title"
+          },
+          "body": {
+            "owner": "ntr.inn.night",
+            "key": "meetLeave"
+          },
+          "choices": [
+            {
+              "id": "leave",
+              "text": {
+                "owner": "ntr.inn.night",
+                "key": "btnOk"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "endLeave",
+      "on_error": "cancel"
+    },
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}},
+    {
+      "id": "watchEnd",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "watch"
+        }
+      }
+    },
+    {
+      "id": "endInterrupt",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "interrupt"
+        }
+      }
+    },
+    {
+      "id": "endLeave",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "leave"
+        }
+      }
+    }
+  ]
+}

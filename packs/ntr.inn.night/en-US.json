@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "Inn Night",
+    "desc": "With an eligible female follower nearby, choose Inn Night: An unfamiliar scent in interactions. Return to the same person for each step. Fully playable in text.",
+    "discover": "Inn Night: An unfamiliar scent",
+    "confront": "Ask about the scent",
+    "trustReturn": "Inn Night: Hear her explanation",
+    "pressReturn": "Inn Night: Ask again about that night",
+    "investigate": "Search the room",
+    "meeting": "Inn Night: Follow the note",
+    "departure": "Inn Night: Put the note away",
+    "aftermath": "Inn Night: Decide your future",
+    "visitor": "A stranger at the inn",
+    "walkAway": "At dawn she asks where you are headed, just as she always does. You fold the note and tuck it deep in your pack. “Out of Whiterun, for a start.” She asks no more questions.",
+
+    "btnContinue": "Continue",
+    "btnOk": "Alright",
+    "btnUnderstood": "…I understand",
+    "btnListen": "Listen to her",
+    "btnNoteScent": "Note the scent (gain evidence)",
+    "btnIgnore": "Let it go for now (retry in 1 simulated hour)",
+    "btnSearchRoom": "Search the room carefully",
+    "btnReadLetter": "Unfold the note",
+    "btnKeepEvidence": "Keep the evidence",
+    "btnApproachDoor": "Approach the door",
+    "btnOpenDoor": "Open the door",
+    "btnLeaveQuiet": "Leave quietly, pretend you never came",
+    "btnAfterSex": "…Now we can talk",
+
+    "scentLabel": "Unfamiliar cologne mixed with ale on her collar",
+    "hairLabel": "Short, coarse male black hair found on the pillow",
+    "letterLabel": "Folded note: Come again tonight. Don’t let her know.",
+    "promisePending": "Promise: hear her full explanation later",
+    "promiseKept": "Promise kept",
+    "promiseBroken": "Promise broken",
+
+    "discover1": "{subject.name} has just returned from the inn in Whiterun. Her steps are lighter than usual, yet her breathing is uneven. As you approach, you first catch the smell of ale, then a masculine cologne with wood and tobacco notes you have never smelled on her before.",
+    "discover2": "She notices your gaze and instinctively adjusts her collar, only bringing the scent closer. “Just… a few drinks. An old acquaintance showed up out of nowhere. We talked about the past.” Her voice is steady; her eyes are not on you.",
+
+    "confront1": "You tell her about the scent you noticed. The air goes quiet. {subject.name}’s fingers tighten on her belt, then slowly loosen.",
+    "confront2": "She looks up: “Do you want my explanation, or have you already decided? Or… will you go look for yourself?”",
+
+    "choiceTrust": "I trust you. (Talk in 3 simulated hours.)",
+    "choicePress": "No more dodging. (Ask again in 18 simulated hours.)",
+    "choiceInvestigate": "I’ll go to the inn and find out myself.",
+
+    "trust1": "You return as promised. She has changed into clean clothes and placed an old badge on the table.",
+    "trust2": "“He was someone I fought with on the border years ago. We lost contact after the war. This time he was just passing through Whiterun and found me. We only drank and talked about old times. The scent on his uniform rubbed onto my clothes.” She pushes the badge toward you. “He left this. It has his mother’s name engraved on it.”",
+    "trust3": "The back of the badge does have fine engraving. Her explanation is reasonable, yet the scent from that night and her earlier avoidance still leave a shadow. You decide to…",
+    "choiceAccept": "Accept her explanation. This ends here.",
+    "choiceDoubt": "Still feel something is off. Keep doubting.",
+
+    "press1": "Under your continued questioning she finally stops insisting it was “only drinks.”",
+    "press2": "“When his hand… rested on my waist, I didn’t push it away at once. We were very close. Then he kissed me. I pushed him off, but it was already too late.” Her voice is low. “Nothing further. At least… not that night.”",
+    "press3": "She looks up at you, guilt and fatigue in her eyes. “Now you know. What happens next is up to you.”",
+
+    "invest1": "You decide to investigate yourself. While she is away you return to the room she usually stays in and begin a careful search.",
+    "invest2": "Inside the pillowcase you find several short, coarse black hairs that are clearly not hers. Color and thickness both look male. You keep them.",
+    "invest3": "Under the bottom of the nightstand lies a folded note, the paper somewhat crumpled. You unfold it.",
+    "invest4": "The handwriting is rough, only two lines:\n“Come again tonight. Don’t let her know.\n—R”\n\nNo full name, but the time and intent are clear enough. You put the note and the hair away together. The evidence is complete.",
+
+    "meet1": "Following the note’s arrangement, you return to the second floor of the inn at the agreed time. At the end of the corridor, a familiar door leaks faint light and muffled sounds.",
+    "meet2": "You stand before the door. From inside come the rustle of clothing and low breathing. You can push the door open, or leave quietly and pretend you were never here.",
+    "meet3": "The moment the door opens, the movement inside freezes. {subject.name} is entangled with a black-haired stranger. Her clothes are already disordered; the man’s hand is still on her. Both of them look toward you in the doorway.",
+    "choiceWatch": "Stay (optional SexLab; talk in 2 simulated hours)",
+    "choiceInterrupt": "Interrupt them (talk in 2 simulated hours)",
+
+    "meetAfterSex": "After the scene ends the man dresses hastily and squeezes past you. Only the two of you remain. {subject.name} sits on the edge of the bed, head down, shoulders trembling slightly. The air is still full of what just happened.",
+    "meetNoSexLab": "You have seen enough. The stranger hurries away. She sits on the edge of the bed, eyes lowered. You both need some time.",
+    "meetInterrupt": "You step inside. The man curses, grabs his clothes and pushes past you. {subject.name} quickly pulls her clothes in order, back to you, voice tight: “…You’re here.”",
+    "meetLeave": "You do not open the door. As you leave the inn the sounds behind you continue. You chose silence, but you already know everything.",
+
+    "after1": "Afterwards you finally have a chance to face each other alone. She does not speak first; she simply waits.",
+    "after2": "“I don’t know how to explain this in a way you can accept. It already happened. You can hate me, leave, or… pretend nothing occurred. Just don’t make me guess.” Her voice is quiet but clear.",
+    "after3": "Now it is your turn to decide.",
+
+    "choiceForgive": "I can try to forgive you. But there must never be a second time.",
+    "choiceBreak": "This ends here. We’re done.",
+    "choiceSilent": "I won’t say anything. Handle it yourself.",
+
+    "endForgive": "She looks up, tears in her eyes and a hint of relief. She nods and says nothing more. Some cracks can be mended, but the marks remain.",
+    "endBreak": "She is silent for a long time, then only says softly: “…Alright.” She stands and does not look at you again. Some paths, once separated, are hard to rejoin.",
+    "endSilent": "You give no clear answer. She waits a while, then lowers her head on her own. The air turns cold. Some wounds need no words; silence itself is the answer."
+  }
+}

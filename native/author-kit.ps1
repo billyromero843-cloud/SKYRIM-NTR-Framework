@@ -5,7 +5,16 @@ try {
     if($Version -notmatch '^[0-9a-z.-]+$'){throw 'Invalid version'}
     $kit="release/NTRFramework-Authors-$Version"
     $story="release/Letters-from-Whiterun-$Version"
-    foreach($out in $kit,$story){
+    $beacon="release/Two-Lights-$Version"
+    $inn="release/Inn-Night-$Version"
+    $meeting="release/Visitor-at-the-Door-$Version"
+    $resident="release/Keeper-of-the-Old-Bridge-$Version"
+    $drill="release/Three-at-Practice-$Version"
+    $crossroads="release/Crossroads-$Version"
+    $payday="release/Night-Wages-$Version"
+    $rally="release/Rally-at-the-Pass-$Version"
+    $ferry="release/Ferry-Message-$Version"
+    foreach($out in $kit,$story,$beacon,$inn,$meeting,$resident,$drill,$crossroads,$payday,$rally,$ferry){
         if((Test-Path $out) -or (Test-Path "$out.zip")){throw "Already exists: $out"}
     }
     cargo +stable-x86_64-pc-windows-msvc build --locked --offline --release --example packcheck -p framework-core --target x86_64-pc-windows-msvc
@@ -16,14 +25,38 @@ try {
         if($LASTEXITCODE){throw "Validation failed: $dir"}
     }
     Copy-Item 'docs/author' $kit -Recurse
+    Copy-Item LICENSE $kit
     Copy-Item 'crates/framework-api/src' "$kit/rust-api" -Recurse
     Copy-Item $exe $kit
     Copy-Item stories "$kit/stories" -Recurse
+    Copy-Item packs/ntr.inn.night "$kit/stories" -Recurse
+    Copy-Item tools/quest-editor "$kit/quest-editor" -Recurse
     $target="$story/SKSE/Plugins/NTRFrameworkPacks"
     New-Item -ItemType Directory $target -Force | Out-Null
     Copy-Item stories/demo.letters $target -Recurse
+    $target="$beacon/SKSE/Plugins/NTRFrameworkPacks"
+    New-Item -ItemType Directory $target -Force | Out-Null
+    Copy-Item stories/demo.beacon $target -Recurse
+    $target="$inn/SKSE/Plugins/NTRFrameworkPacks"
+    New-Item -ItemType Directory $target -Force | Out-Null
+    Copy-Item packs/ntr.inn.night $target -Recurse
+    foreach($dir in "$kit/stories",$target){
+        & $exe $dir --json
+        if($LASTEXITCODE){throw "Validation failed: $dir"}
+    }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    foreach($out in $kit,$story){
+    $projects=@{meeting=$meeting;resident=$resident;drill=$drill;crossroads=$crossroads;payday=$payday;rally=$rally;'ferry-finished'=$ferry}
+    foreach($project in $projects.GetEnumerator()){
+        $out=$project.Value
+        $source=if($out -eq $ferry){'Editor-Tutorial/projects'}else{"$kit/quest-editor"}
+        node native/export-project.cjs "$source/$($project.Key).quest.json" "$out.zip"
+        if($LASTEXITCODE){throw 'Editor export failed'}
+        [IO.Compression.ZipFile]::ExtractToDirectory("$PWD/$out.zip","$PWD/$out")
+        & $exe "$out/SKSE/Plugins/NTRFrameworkPacks" --json
+        if($LASTEXITCODE){throw 'Editor sample validation failed'}
+        Get-FileHash "$out.zip"
+    }
+    foreach($out in $kit,$story,$beacon,$inn){
         [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $out).Path,"$((Resolve-Path $out).Path).zip")
         Get-FileHash "$out.zip"
     }

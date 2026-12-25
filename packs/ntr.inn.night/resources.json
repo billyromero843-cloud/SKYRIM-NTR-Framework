@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "definitions": [{
+    "type": "npc",
+    "id": "ntr.inn.night:visitor",
+    "name": {"owner": "ntr.inn.night", "key": "visitor"},
+    "template": {"plugin": "Skyrim.esm", "formId": 95500},
+    "lifetime": "scene"
+  }]
+}

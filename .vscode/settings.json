@@ -1,3 +1,3 @@
 {
-    "cmake.sourceDirectory": "E:/skyrim/lunhuiSE7.0/MO2/mods/NTR World v1.1/NTR framework/native"
+    "cmake.sourceDirectory": "${workspaceFolder}/native"
 }

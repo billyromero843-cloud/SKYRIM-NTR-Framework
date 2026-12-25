@@ -161,6 +161,26 @@ pub struct ResourceInstances {
 }
 
 impl ResourceInstances {
+    pub(crate) fn get(&self, key: &InstanceKey) -> Option<&Instance> {
+        self.entries.get(key)
+    }
+    // A pending dismissal survives saves and continues to block spawning a replacement.
+    pub(crate) fn retire_npc(&mut self, pack: &str, id: &str) {
+        let old = InstanceKey {
+            scope: format!("npc:{pack}"),
+            slot: id.into(),
+        };
+        let new = InstanceKey {
+            scope: format!("retiring:{pack}"),
+            slot: id.into(),
+        };
+        if !self.entries.contains_key(&new)
+            && let Some(mut actor) = self.entries.remove(&old)
+        {
+            actor.key = new.clone();
+            self.entries.insert(new, actor);
+        }
+    }
     pub(crate) fn handoff_rival(&mut self, from: String, to: String) {
         let old = InstanceKey {
             scope: from,

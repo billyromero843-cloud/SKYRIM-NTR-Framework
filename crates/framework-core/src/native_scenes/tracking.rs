@@ -177,6 +177,8 @@ impl NativeScenes {
         self.simulation.nearby.clear();
         self.simulation.vicinity.clear();
         self.candidates.clear();
+        self.quests.context.actors.clear();
+        self.quests.sampled = true;
         self.dev.targets.clear();
         self.names
             .retain(|id, _| self.scene_target.as_ref().is_some_and(|t| t.id == *id));
@@ -214,6 +216,16 @@ impl NativeScenes {
                     }
                 }
                 if s.distance <= 600. && !s.remote {
+                    if !self.graphs.runtime.quests.is_empty() {
+                        self.quests.context.actors.push(crate::quest::Actor {
+                            id: id.clone(),
+                            distance: s.distance,
+                            female: s.adult_female,
+                            follower: s.follower,
+                            spouse: s.spouse,
+                            manual: self.manual.contains(&id),
+                        });
+                    }
                     if !s.name.is_empty() {
                         self.names.insert(id.clone(), s.name.clone());
                     }

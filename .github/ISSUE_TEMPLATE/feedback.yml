@@ -1,0 +1,23 @@
+name: 试玩与创作体验 / Playtest and editor feedback
+description: 没有 Bug 也欢迎留言 / Tell us how it went, even if nothing broke
+title: "[Feedback] "
+body:
+  - type: input
+    id: tried
+    attributes:
+      label: 版本、任务或工具 / Version, quest or tool
+      placeholder: "0.5.0-alpha7 · Ferry-Message · Quest Editor"
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 哪一步最顺手，哪一步最困惑？ / What felt easy or confusing?
+      description: 一句话也可以。 / A single sentence is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: 如果只改一处，你会选哪里？ / What one change would help most?
+      description: 可选。请隐去个人路径、账号和私人内容。 / Optional. Remove personal paths, account details and private content.

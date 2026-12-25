@@ -1,0 +1,26 @@
+{
+  "id":"demo.drill","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"demo.drill","key":"title"},
+  "texts":{
+    "zh-CN":{"title":"三人的演练","start":"在远离路人的空地开始演练","a":"学徒甲","b":"学徒乙","guard":"教官","line":"停手！这一轮到此为止。","ok":"演练达标，双方已脱战。","stop":"演练提前结束。","error":"无法完成，请检查空地和人物状态。"},
+    "en-US":{"title":"Three at Practice","start":"Start in a clearing away from bystanders","a":"First student","b":"Second student","guard":"Instructor","line":"Hold! That is enough for this round.","ok":"Goal met. Combat has stopped.","stop":"Practice ended early.","error":"Check space and actor availability."}
+  },
+  "quest":{"panels":[{"action":"start","label":"start"}],"rules":[
+    {"on":"action.start","do":[{"scene":"practice"}]},
+    {"on":"scene.practice.done","do":[{"log":"ok"}]},
+    {"on":"scene.practice.failed","do":[{"log":"error"}]},
+    {"on":"scene.practice.victory","do":[{"log":"stop"}]},
+    {"on":"scene.practice.defeat","do":[{"log":"stop"}]},
+    {"on":"scene.practice.escaped","do":[{"log":"stop"}]},
+    {"on":"scene.practice.timeout","do":[{"log":"stop"}]},
+    {"on":"scene.practice.interrupted","do":[{"log":"stop"}]}
+  ]},
+  "scenes":{"practice":[
+    {"kind":"spawn","name":"guard","base":"Skyrim.esm:01750C","text":"guard","target":"player"},
+    {"kind":"spawn","name":"a","base":"Skyrim.esm:01750C","text":"a","target":"player"},
+    {"kind":"spawn","name":"b","base":"Skyrim.esm:01750C","text":"b","target":"player"},
+    {"kind":"battle","actor":"temp:guard","actors":["temp:a","temp:b"],"hits":5,"health":30,"seconds":90,"protect":true,"countBlocked":false,"requireAll":false},
+    {"kind":"stat","actor":"temp:guard","stat":"health","op":"ge","percent":1,"hours":1},
+    {"kind":"dialogue","actor":"temp:guard","text":"line","seconds":3}
+  ]}
+}

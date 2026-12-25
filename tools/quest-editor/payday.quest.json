@@ -1,0 +1,23 @@
+{
+  "id":"demo.payday","schemaVersion":2,"version":"1.0.0","frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"demo.payday","key":"title"},
+  "texts":{
+    "zh-CN":{"title":"守夜人的报酬","start":"领取一次报酬（10 金币）","guard":"守夜人","line":"谢谢你替我守了半夜。这是你的份。","paid":"收到了十枚金币。","error":"未能交接，检查空地和背包。"},
+    "en-US":{"title":"Night Wages","start":"Collect wages once (10 gold)","guard":"Watchman","line":"Thanks for covering half the night. Here is your share.","paid":"Received ten gold.","error":"Handoff failed. Check space and inventory."}
+  },
+  "quest":{"variables":{"paid":{"initial":false}},
+    "panels":[{"action":"collect","label":"start","visible":"!paid"}],
+    "rules":[{"on":"action.collect","if":"!paid","do":[{"scene":"pay"}]},
+      {"on":"scene.pay.done","do":[{"log":"paid"}]},{"on":"scene.pay.failed","do":[{"log":"error"}]}]},
+  "scenes":{"pay":[
+    {"kind":"spawn","name":"guard","base":"Skyrim.esm:01750C","text":"guard","target":"player"},
+    {"kind":"position","actor":"temp:guard","target":"player","x":150,"y":120},
+    {"kind":"direct","actor":"temp:guard","cue":"hold"},
+    {"kind":"face","actor":"temp:guard","other":"player"},
+    {"kind":"dialogue","actor":"temp:guard","text":"line","seconds":4},
+    {"kind":"direct","actor":"temp:guard","cue":"resume"},
+    {"kind":"inventory","actor":"player","item":"Skyrim.esm:00000F","mode":"give","count":10},
+    {"kind":"assign","variable":"paid","expression":"true"},
+    {"kind":"inventory","actor":"player","item":"Skyrim.esm:00000F","mode":"check","count":10}
+  ]}
+}

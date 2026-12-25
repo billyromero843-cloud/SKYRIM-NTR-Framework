@@ -1,0 +1,34 @@
+name: 功能建议 / Feature request
+description: 描述想玩的剧情或想完成的创作步骤 / Describe a gameplay or authoring need
+title: "[Feature] "
+body:
+  - type: dropdown
+    id: audience
+    attributes:
+      label: 谁会用到 / Who would use it?
+      multiple: true
+      options:
+        - 玩家 / Players
+        - 任务作者 / Quest authors
+        - 框架或适配器开发者 / Framework or adapter developers
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: 想完成什么？ / What do you want to do?
+      description: 举一个具体场景，说明当前版本卡在哪里。 / Give one example and the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 怎样才算解决？ / What would success look like?
+      description: 可以描述触发条件、选择和预期结果。 / A trigger, choice and expected outcome are enough.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 现有做法与兼容需求 / Workaround or compatibility
+      description: 不要提供私人存档或未授权的内容。 / Omit private saves and material you cannot share.

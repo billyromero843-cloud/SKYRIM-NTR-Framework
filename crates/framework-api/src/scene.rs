@@ -126,8 +126,54 @@ pub enum DialoguePresentation {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Encounter {
+    pub attackers: Vec<String>,
+    pub defender: String,
+    pub hits: u16,
+    pub health: u8,
+    pub seconds: u16,
+    pub protect: bool,
+    #[serde(default)]
+    pub count_blocked: bool,
+    #[serde(default)]
+    pub require_all: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ParallelLane {
+    pub actor_slot: String,
+    pub cue: String,
+    #[serde(default)]
+    pub target_slot: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "data", rename_all = "snake_case")]
 pub enum AtomicAction {
+    Parallel {
+        lanes: Vec<ParallelLane>,
+        radius: f64,
+        max_z: f64,
+        seconds: f64,
+    },
+    Inventory {
+        actor_slot: String,
+        item: String,
+        mode: String,
+        count: u16,
+    },
+    Position {
+        actor_slot: String,
+        target_slot: String,
+        x: i16,
+        y: i16,
+    },
+    QuestSignal {
+        signal: String,
+    },
+    Encounter(Encounter),
     BindCast {
         roles: BTreeMap<String, Vec<String>>,
     },
@@ -226,6 +272,14 @@ pub enum AtomicAction {
         definition: String,
         slot: String,
         target_slot: String,
+    },
+    /// Bind a pack-local persistent NPC. Only a supplied anchor permits initial creation.
+    QuestNpc {
+        id: String,
+        slot: String,
+        target: Option<String>,
+        #[serde(default)]
+        allow_other_cell: bool,
     },
     CommitState {
         changes: BTreeMap<String, String>,

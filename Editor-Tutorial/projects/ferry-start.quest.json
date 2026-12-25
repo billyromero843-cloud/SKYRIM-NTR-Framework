@@ -1,0 +1,29 @@
+{
+  "id":"learn.ferry","version":"1.1.0","schemaVersion":2,"frameworkApi":"^0.5.0",
+  "defaultLocale":"zh-CN","title":{"owner":"learn.ferry","key":"title"},
+  "texts":{
+    "zh-CN":{
+      "title":"渡口的口信",
+      "goal":"决定是否借船给渡工",
+      "question":"渡工正在等你的答复。打开任务页做出选择。",
+      "yes":"借出小船",
+      "no":"留下小船",
+      "waiting":"渡工已经出发。一小时后再听听渡口的消息。",
+      "safe":"有人把船系回了岸边。最后一批旅客已经过河。",
+      "refused":"你把船留在了岸边。渡工带着旅客绕道去了旧桥。",
+      "retry":"这次没能见到信使。脱战后找块空地，再试一次。"
+    },
+    "en-US":{
+      "title":"A Message from the Ferry",
+      "goal":"Decide whether to lend the ferryman your boat",
+      "question":"The ferryman is waiting. Choose a reply on the quest page.",
+      "yes":"Lend the boat",
+      "no":"Keep the boat",
+      "waiting":"The ferryman has left. Check back in an hour.",
+      "safe":"The boat is back at its mooring. The last travelers made it across.",
+      "refused":"You kept the boat. The ferryman led the travelers to the old bridge.",
+      "retry":"The messenger could not reach you. Leave combat and retry on open ground."
+    }
+  },
+  "quest":{"roles":{},"variables":{},"objectives":{},"panels":[],"rules":[]}
+}

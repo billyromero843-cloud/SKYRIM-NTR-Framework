@@ -2,6 +2,7 @@
 mod validation;
 use framework_api::{TextRef, scene::*};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+pub(crate) use validation::valid_parameters;
 pub use validation::validate_graph;
 
 #[derive(Debug, thiserror::Error)]
@@ -74,6 +75,34 @@ pub enum HostReply {
 /// (e.g. a unique hook plus the controller ID, never controller ID or actor alone).
 /// A host that cannot stop a SexLab scene must still detach its owned operation on cancel.
 pub trait SceneHost {
+    fn inventory(
+        &mut self,
+        _actor: &ActorId,
+        _item: &str,
+        _mode: &str,
+        _count: u16,
+    ) -> Result<(), String> {
+        Err("inventory unavailable".into())
+    }
+    fn position(
+        &mut self,
+        _actor: &ActorId,
+        _target: &str,
+        _x: i16,
+        _y: i16,
+    ) -> Result<(), String> {
+        Err("position unavailable".into())
+    }
+    fn signal(&mut self, _signal: &str) -> Result<(), String> {
+        Err("quest signal unavailable".into())
+    }
+    fn encounter(
+        &mut self,
+        _spec: &Encounter,
+        _actors: &BTreeMap<String, ActorId>,
+    ) -> Result<(), String> {
+        Err("combat adapter unavailable".into())
+    }
     fn guest_available(&self, _actor: &ActorId) -> bool {
         false
     }
@@ -97,6 +126,14 @@ pub trait SceneHost {
         Err("actor reservation is unavailable in this host".into())
     }
     fn release_actor(&mut self, _actor: &ActorId) {}
+    fn quest_npc(
+        &mut self,
+        _id: &str,
+        _target: Option<&str>,
+        _cross: bool,
+    ) -> Result<ActorId, String> {
+        Err("quest NPCs are unavailable in this host".into())
+    }
     fn location_matches(&self, _actor: Option<&ActorId>, _tag: &str) -> bool {
         false
     }
@@ -125,6 +162,11 @@ pub trait SceneHost {
 
 #[derive(Debug)]
 enum Pending {
+    Group {
+        ids: Vec<OperationId>,
+        remaining: f64,
+    },
+    Interrupted,
     Delay(f64),
     Signal {
         name: String,
@@ -156,6 +198,8 @@ struct Operation {
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Checkpoint {
+    #[serde(default)]
+    interrupted: bool,
     #[serde(default)]
     fault: bool,
     #[serde(default)]
@@ -215,6 +259,11 @@ impl SceneRunner {
             _ => self.resume_choice.as_ref().map(|v| v.1.clone()),
         };
         Checkpoint {
+            // Native tickets are session-local. Do not reissue a fight or a group on load.
+            interrupted: matches!(
+                self.pending,
+                Some(Pending::Group { .. } | Pending::Interrupted)
+            ) || matches!(&self.pending,Some(Pending::Predicate{predicate,..}) if predicate=="battle:ready"),
             fault: self.fault,
             committed: self.choice_committed,
             reply,
@@ -235,6 +284,7 @@ impl SceneRunner {
     }
     pub(crate) fn restore_checkpoint(&mut self, c: Checkpoint) -> Result<(), ()> {
         if !self.nodes.contains_key(&c.node)
+            || (c.interrupted && !matches!(self.nodes[&c.node].action,AtomicAction::Encounter(_)|AtomicAction::Parallel{..}))
             || c.delay.is_some_and(|v| !v.is_finite() || v < 0.)
             || (c.delay.is_some() && !matches!(self.nodes[&c.node].action,AtomicAction::Delay{..}))
             || c.reply.as_ref().is_some_and(|answer|!matches!(&self.nodes[&c.node].action,AtomicAction::MessageBox{choices,..} if choices.iter().any(|choice|choice.id==*answer)))
@@ -251,6 +301,7 @@ impl SceneRunner {
                 matches!(
                     n.action,
                     AtomicAction::BindActor { .. }
+                        | AtomicAction::QuestNpc { .. }
                         | AtomicAction::BindGuest { .. }
                         | AtomicAction::BindCast { .. }
                         | AtomicAction::BindRef { .. }
@@ -268,6 +319,20 @@ impl SceneRunner {
         self.resume_choice = c.reply.map(|r| (self.current.clone(), r));
         self.last_choice = c.last;
         self.restoring = c.bindings.into();
+        if c.interrupted {
+            self.pending = Some(Pending::Interrupted);
+            // The editor fallback only acknowledges failure; never recreate its temporary cast.
+            let node = &self.nodes[&self.current];
+            if node.on_error.is_none()
+                || node.on_error.as_deref() == Some("failure")
+                    && matches!(
+                        &self.nodes["failure"].action,
+                        AtomicAction::MessageBox { .. }
+                    )
+            {
+                self.restoring.clear();
+            }
+        }
         if let Some(t) = c
             .delay
             .filter(|_| matches!(self.nodes[&self.current].action, AtomicAction::Delay { .. }))
@@ -452,7 +517,11 @@ impl SceneRunner {
             0.0
         };
         if let Some(id) = self.restoring.pop_front() {
-            let node = self.nodes[&id].clone();
+            let mut node = self.nodes[&id].clone();
+            // A restored placement must only reacquire its own remapped instance.
+            if let AtomicAction::QuestNpc { target, .. } = &mut node.action {
+                *target = None;
+            }
             let target = self.current.clone();
             if let Err(reason) = self.execute(host, &node) {
                 self.restoring.push_front(id);
@@ -467,6 +536,11 @@ impl SceneRunner {
                 None => self.pending = Some(pending),
                 Some(Ok(())) => self.advance(node.next.as_deref()),
                 Some(Err(error)) => {
+                    if let Pending::Group { ids, .. } = &pending {
+                        for id in ids {
+                            self.abandon(host, id);
+                        }
+                    }
                     if let Pending::Operation { id, .. } | Pending::Choice { id, .. } = pending {
                         self.abandon(host, &id);
                     }
@@ -516,12 +590,104 @@ impl SceneRunner {
         }
         Ok(())
     }
+    fn parallel(
+        &mut self,
+        host: &mut impl SceneHost,
+        lanes: &[ParallelLane],
+        radius: f64,
+        max_z: f64,
+        seconds: f64,
+    ) -> Result<Vec<OperationId>, String> {
+        let mut actors = Vec::new();
+        let mut commands = Vec::new();
+        // Resolve every slot and reject aliases of the same live actor before dispatch.
+        for lane in lanes {
+            let actor = self.actor(&lane.actor_slot)?;
+            if actors.contains(&actor)
+                || self.borrowed.contains(&actor)
+                || !self.reserved.contains(&actor)
+            {
+                return Err("parallel lanes require distinct reserved actors".into());
+            }
+            actors.push(actor.clone());
+            let slot = lane.target_slot.as_deref().unwrap_or_default();
+            commands.push(if lane.cue == "travel" {
+                let target = self
+                    .refs
+                    .get(slot)
+                    .ok_or("unbound parallel destination")?
+                    .clone();
+                if target == actor.0 {
+                    return Err("travel targets itself".into());
+                }
+                HostCommand::Travel {
+                    actor,
+                    target,
+                    radius,
+                    max_z,
+                    timeout_seconds: seconds,
+                }
+            } else {
+                let target = lane
+                    .target_slot
+                    .as_ref()
+                    .map(|s| self.actor(s).map(|a| a.0))
+                    .transpose()?;
+                if target.as_ref() == Some(&actor.0) {
+                    return Err("stage targets itself".into());
+                }
+                HostCommand::Stage {
+                    actor,
+                    cue: lane.cue.clone(),
+                    target,
+                }
+            });
+        }
+        let mut ids = Vec::new();
+        for cmd in commands {
+            let result = if matches!(cmd, HostCommand::Travel { .. }) {
+                self.request(host, cmd).map(|id| ids.push(id))
+            } else {
+                dispatch_sync(host, cmd)
+            };
+            if let Err(e) = result {
+                for id in &ids {
+                    self.abandon(host, id);
+                }
+                return Err(e);
+            }
+        }
+        Ok(ids)
+    }
     fn execute(&mut self, host: &mut impl SceneHost, node: &SceneNode) -> Result<(), String> {
         match &node.action {
+            AtomicAction::Parallel {
+                lanes,
+                radius,
+                max_z,
+                seconds,
+            } => {
+                let ids = self.parallel(host, lanes, *radius, *max_z, *seconds)?;
+                if !ids.is_empty() {
+                    return self.wait(Pending::Group {
+                        ids,
+                        remaining: 24.,
+                    });
+                }
+            }
             AtomicAction::BindGuest { slot, candidates } => {
                 self.cast(host, std::iter::once((slot, candidates)))?
             }
             AtomicAction::BindCast { roles } => self.cast(host, roles.iter())?,
+            AtomicAction::QuestNpc {
+                id,
+                slot,
+                target,
+                allow_other_cell,
+            } => {
+                let actor = host.quest_npc(id, target.as_deref(), *allow_other_cell)?;
+                self.actors.insert(slot.clone(), actor);
+            }
             AtomicAction::BindActor {
                 slot,
                 reference,
@@ -532,6 +698,31 @@ impl SceneRunner {
                     None => host.bind_participant(slot)?,
                 };
                 self.actors.insert(slot.clone(), actor);
+            }
+            AtomicAction::Inventory {
+                actor_slot,
+                item,
+                mode,
+                count,
+            } => host.inventory(&self.actor(actor_slot)?, item, mode, *count)?,
+            AtomicAction::Position {
+                actor_slot,
+                target_slot,
+                x,
+                y,
+            } => host.position(
+                &self.actor(actor_slot)?,
+                self.refs.get(target_slot).ok_or("missing marker")?,
+                *x,
+                *y,
+            )?,
+            AtomicAction::QuestSignal { signal } => host.signal(signal)?,
+            AtomicAction::Encounter(spec) => {
+                host.encounter(spec, &self.actors)?;
+                return self.wait(Pending::Predicate {
+                    predicate: "battle:ready".into(),
+                    remaining: 8760.,
+                });
             }
             AtomicAction::ReserveActor { actor_slot } => {
                 let actor = self.actor(actor_slot)?;
@@ -572,7 +763,11 @@ impl SceneRunner {
                         let capability = host.sexlab_capability();
                         capability.request_scene && capability.stop_owned_scene
                     }
-                    _ if predicate.starts_with("location:") || predicate.starts_with("near:") => {
+                    _ if predicate.starts_with("location:")
+                        || predicate.starts_with("near:")
+                        || predicate.starts_with("stat:")
+                        || predicate.starts_with("cell:") =>
+                    {
                         host.evaluate_wait(predicate, &self.actors, &self.refs)?
                     }
                     _ => host.evaluate(predicate, self.last_choice())?,
@@ -840,6 +1035,7 @@ impl SceneRunner {
         if matches!(
             node.action,
             AtomicAction::BindActor { .. }
+                | AtomicAction::QuestNpc { .. }
                 | AtomicAction::BindGuest { .. }
                 | AtomicAction::BindCast { .. }
                 | AtomicAction::BindRef { .. }
@@ -861,6 +1057,24 @@ impl SceneRunner {
         elapsed: f64,
     ) -> Option<Result<(), String>> {
         match wait {
+            Pending::Interrupted => Some(Err("live operation interrupted by load".into())),
+            Pending::Group { ids, remaining } => {
+                let mut done = true;
+                for id in ids {
+                    match self.operations[id].status.as_ref() {
+                        Some(OperationStatus::Completed) => (),
+                        Some(s) if terminal(s) => {
+                            return Some(Err(format!("parallel lane failed: {s:?}")));
+                        }
+                        _ => done = false,
+                    }
+                }
+                if done {
+                    Some(Ok(()))
+                } else {
+                    timeout(remaining, elapsed)
+                }
+            }
             Pending::Predicate {
                 predicate,
                 remaining,
@@ -998,6 +1212,15 @@ impl SceneRunner {
         self.status = SceneStatus::Running;
     }
     fn handle_error(&mut self, host: &mut impl SceneHost, node: &SceneNode, error: String) {
+        if let AtomicAction::Parallel { lanes, .. } = &node.action {
+            for lane in lanes {
+                if let Some(actor) = self.actors.get(&lane.actor_slot)
+                    && let Some(i) = self.reserved.iter().position(|a| a == actor)
+                {
+                    host.release_actor(&self.reserved.remove(i));
+                }
+            }
+        }
         self.fault = error != "message box dismissed";
         self.last_error = Some(error.clone());
         if let Some(target) = &node.on_error {

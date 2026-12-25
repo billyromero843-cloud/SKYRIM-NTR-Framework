@@ -2,6 +2,7 @@
 pub mod content;
 pub mod locale;
 pub mod pack;
+pub mod quest;
 pub mod story;
 
 pub mod resource;

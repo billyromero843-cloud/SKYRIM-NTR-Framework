@@ -122,6 +122,13 @@
       }
       controls.setAttribute('role', 'group');
       controls.setAttribute('aria-label', label);
+      if (row.kind === 'text' && row.meter?.length === 2 && row.meter[1] > 0) {
+        const bar = element('progress');
+        bar.max = row.meter[1];
+        bar.value = row.meter[0];
+        bar.setAttribute('aria-label', label);
+        controls.appendChild(bar);
+      }
       const value = own(state.settings, row.key) ? state.settings[row.key] : undefined;
       const disabled = row.enabled === false || (row.kind !== 'button' && value === undefined) || pending !== null;
       if (row.kind === 'button') {
