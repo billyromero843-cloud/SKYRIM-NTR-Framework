@@ -1,0 +1,18 @@
+{
+  "configurations": [
+    {
+      "name": "MSYS2 UCRT64",
+      "includePath": ["${workspaceFolder}/**"],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE"
+      ],
+      "compilerPath": "D:/MSYS64/ucrt64/bin/g++.exe",
+      "cStandard": "c17",
+      "cppStandard": "c++23",
+      "intelliSenseMode": "windows-gcc-x64"
+    }
+  ],
+  "version": 4
+}

@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "初次交谈",
+    "hello": "打招呼",
+    "helloScene": "要一起去河边走走吗？",
+    "helloyes": "好",
+    "hellono": "改天吧"
+  }
+}

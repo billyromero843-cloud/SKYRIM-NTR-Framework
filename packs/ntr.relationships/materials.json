@@ -1,0 +1,23 @@
+{
+  "schemaVersion":2,
+  "definitions":[
+    {"type":"eligibility","id":"ntr.relationships:circle","sex":"female",
+     "anyOf":["current_follower","potential_follower","spouse","household","manual_registration"]},
+    {"type":"eligibility","id":"ntr.relationships:newcomer","sex":"female","anyOf":["current_follower","potential_follower","household","manual_registration"]},
+    {"type":"personality","id":"ntr.relationships:outgoing","growth":{"companionship":1.25},"initiative":60,"caution":45},
+    {"type":"rivalTemplate","id":"ntr.relationships:guide","name":{"owner":"ntr.relationships","key":"guide"},
+     "actorBases":[{"plugin":"Skyrim.esm","formId":331970},{"plugin":"Skyrim.esm","formId":95500}],"match":{"adult":true,"sex":"male"},
+     "locations":["LOC_INN","LOC_TAVERN","LOC_CAMP"],"initiative":65,"shareable":true},
+    {"type":"rivalTemplate","id":"ntr.relationships:merchant","name":{"owner":"ntr.relationships","key":"merchant"},
+     "actorBases":[{"plugin":"Skyrim.esm","formId":165113},{"plugin":"Skyrim.esm","formId":95500}],"match":{"adult":true,"sex":"male"},
+     "locations":["LOC_INN","LOC_HOME","LOC_WORK","LOC_CASTLE"],"initiative":45,"shareable":false},
+    {"type":"rivalTemplate","id":"ntr.relationships:visitor","name":{"owner":"ntr.relationships","key":"visitor"},
+     "actorBases":[{"plugin":"Skyrim.esm","formId":331970}],"match":{"adult":true,"sex":"male"},
+     "locations":["LOC_INN","LOC_TAVERN","LOC_CAMP","LOC_HOME","LOC_WORK","LOC_CASTLE"],"initiative":38,"shareable":false},
+    {"type":"textPool","id":"ntr.relationships:rumours","entries":[
+      {"id":"map","weight":2,"text":{"owner":"ntr.relationships","key":"map"}},
+      {"id":"road","weight":1,"text":{"owner":"ntr.relationships","key":"road"}}]},
+    {"type":"textPool","id":"ntr.relationships:letters","entries":[
+      {"id":"letter","weight":1,"text":{"owner":"ntr.relationships","key":"letter"}}]}
+  ]
+}

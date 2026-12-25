@@ -1,0 +1,11 @@
+{
+  "id":"ntr.relationships:investigate","entry":"question","nodes":[
+    {"id":"question","action":{"type":"message_box","data":{"title":{"owner":"ntr.relationships","key":"inquire"},"body":{"owner":"ntr.relationships","key":"plans"},"choices":[
+      {"id":"share","text":{"owner":"ntr.relationships","key":"share"}},
+      {"id":"observe","text":{"owner":"ntr.relationships","key":"observe"}}],"timeout_hours":1}},"next":"choice","on_error":"dismiss"},
+    {"id":"choice","action":{"type":"branch","data":{"predicate":"choice:share","if_true":"share","if_false":"observe"}}},
+    {"id":"share","action":{"type":"end","data":{"result":"share"}}},
+    {"id":"observe","action":{"type":"end","data":{"result":"observe"}}},
+    {"id":"dismiss","action":{"type":"end","data":{"result":"dismiss"}}}
+  ]
+}

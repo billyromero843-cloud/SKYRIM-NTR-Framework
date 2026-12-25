@@ -1,0 +1,30 @@
+{
+  "id":"demo.letters","version":"1.0.0","schemaVersion":2,"frameworkApi":"^0.4.0",
+  "title":{"owner":"demo.letters","key":"title"},"defaultLocale":"zh-CN",
+  "locales":{"zh-CN":"zh-CN.json","en-US":"en-US.json"},
+  "definitions":["events.json"],"graphs":["read.json","question.json","mended.json","wax.json"],
+  "story":{
+    "progress":["demo.letters:open","demo.letters:ask"],
+    "endings":["demo.letters:quiet","demo.letters:rush"],
+    "records":{
+      "demo.letters:seal":{"kind":"evidence","confidence":85,"labels":{"read":"seal"}},
+      "demo.letters:truth":{"kind":"fact"},
+      "demo.letters:suspicion":{"kind":"belief"},
+      "demo.letters:promise":{"kind":"promise","labels":{"pending":"promise","kept":"met"}},
+      "demo.letters:worry":{"kind":"mood","ttlHours":8,"intensity":60}
+    },
+    "rules":{
+      "demo.letters:open":{"action":"open","requires":{"not":{"completed":"demo.letters:open"}},
+        "outcomes":{"done":[{"key":"demo.letters:seal","value":"read"},{"key":"demo.letters:truth","value":"repair"},{"key":"demo.letters:suspicion","value":"secret"}]}},
+      "demo.letters:ask":{"action":"ask","interaction":"investigate","requires":{"all":[{"evidence":{"key":"demo.letters:seal","min":70}},{"not":{"completed":"demo.letters:ask"}}]},
+        "outcomes":{
+          "trust":[{"key":"demo.letters:promise","value":"pending"}],
+          "press":[{"key":"demo.letters:worry","value":"upset"}]
+        }},
+      "demo.letters:quiet":{"action":"quiet","requires":{"all":[{"state":{"key":"demo.letters:promise","value":"pending"}},{"after":{"key":"demo.letters:promise","hours":1}}]},
+        "outcomes":{"done":[{"key":"demo.letters:promise","value":"kept"},{"key":"demo.letters:suspicion","value":"repair"}]}},
+      "demo.letters:rush":{"action":"rush","requires":{"all":[{"result":{"event":"demo.letters:ask","value":"press"}},{"after":{"key":"demo.letters:worry","hours":48}},{"not":{"completed":"demo.letters:rush"}}]},
+        "outcomes":{"done":[{"key":"demo.letters:suspicion","value":"repair"}]}}
+    }
+  }
+}

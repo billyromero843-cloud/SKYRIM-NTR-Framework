@@ -1,0 +1,170 @@
+{
+  "id": "demo.mystery",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.mystery",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [
+    "searchScene.json",
+    "retryScene.json",
+    "chooseScene.json",
+    "returnScene.json",
+    "keepScene.json"
+  ],
+  "story": {
+    "rules": {
+      "demo.mystery:search": {
+        "action": "search",
+        "outcomes": {
+          "done": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "found",
+              "scope": "actor"
+            }
+          ]
+        },
+        "onInterrupt": {
+          "cancelled": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "missed",
+              "scope": "actor"
+            }
+          ]
+        },
+        "finishOnInterrupt": [
+          "cancelled"
+        ]
+      },
+      "demo.mystery:retry": {
+        "action": "retry",
+        "requires": {
+          "state": {
+            "key": "demo.mystery:stage",
+            "value": "missed",
+            "scope": "actor"
+          }
+        },
+        "outcomes": {
+          "done": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "found",
+              "scope": "actor"
+            }
+          ]
+        }
+      },
+      "demo.mystery:choose": {
+        "action": "choose",
+        "requires": {
+          "all": [
+            {
+              "state": {
+                "key": "demo.mystery:stage",
+                "value": "found",
+                "scope": "actor"
+              }
+            },
+            {
+              "any": [
+                {
+                  "completed": "demo.mystery:search"
+                },
+                {
+                  "completed": "demo.mystery:retry"
+                }
+              ]
+            }
+          ]
+        },
+        "outcomes": {
+          "yes": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "return",
+              "scope": "actor"
+            }
+          ],
+          "no": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "keep",
+              "scope": "actor"
+            }
+          ]
+        }
+      },
+      "demo.mystery:return": {
+        "action": "return",
+        "requires": {
+          "state": {
+            "key": "demo.mystery:stage",
+            "value": "return",
+            "scope": "actor"
+          }
+        },
+        "outcomes": {
+          "done": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "end",
+              "scope": "actor"
+            },
+            {
+              "key": "demo.mystery:stage",
+              "value": "return",
+              "scope": "global"
+            }
+          ]
+        }
+      },
+      "demo.mystery:keep": {
+        "action": "keep",
+        "requires": {
+          "state": {
+            "key": "demo.mystery:stage",
+            "value": "keep",
+            "scope": "actor"
+          }
+        },
+        "outcomes": {
+          "done": [
+            {
+              "key": "demo.mystery:stage",
+              "value": "end",
+              "scope": "actor"
+            },
+            {
+              "key": "demo.mystery:stage",
+              "value": "keep",
+              "scope": "global"
+            }
+          ]
+        }
+      }
+    },
+    "progress": [
+      "demo.mystery:choose"
+    ],
+    "endings": [
+      "demo.mystery:return",
+      "demo.mystery:keep"
+    ],
+    "exports": [
+      "demo.mystery:return",
+      "demo.mystery:stage"
+    ]
+  }
+}

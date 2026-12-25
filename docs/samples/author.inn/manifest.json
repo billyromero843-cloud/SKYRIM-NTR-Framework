@@ -1,0 +1,12 @@
+{
+  "id": "author.inn",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": ">=0.2.0, <0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {"owner": "author.inn", "key": "title"},
+  "dependencies": [],
+  "definitions": ["materials.json", "events.json"],
+  "graphs": ["conversation.json"],
+  "locales": {"zh-CN": "zh-CN.json"}
+}

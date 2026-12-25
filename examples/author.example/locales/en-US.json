@@ -1,0 +1,11 @@
+{
+  "meta": { "locale": "en-US", "schemaVersion": 1 },
+  "strings": {
+    "greeting.hello": "Good to see you again.",
+    "greeting.title": "A quick question",
+    "greeting.prompt": "Do you have a moment to talk?",
+    "greeting.continue": "Continue",
+    "greeting.leave": "Maybe later",
+    "greeting.done": "Conversation complete."
+  }
+}

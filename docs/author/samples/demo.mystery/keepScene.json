@@ -1,0 +1,28 @@
+{
+  "id": "demo.mystery:keepScene",
+  "entry": "show",
+  "nodes": [
+    {
+      "id": "show",
+      "action": {
+        "type": "notify",
+        "data": {
+          "text": {
+            "owner": "demo.mystery",
+            "key": "keepScene"
+          }
+        }
+      },
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "done"
+        }
+      }
+    }
+  ]
+}

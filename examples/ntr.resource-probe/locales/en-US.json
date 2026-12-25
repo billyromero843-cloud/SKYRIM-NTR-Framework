@@ -1,0 +1,10 @@
+{
+  "meta": {"locale":"en-US","schemaVersion":1},
+  "strings": {
+    "pack.title": "Resource diagnostics",
+    "pack.description": "Diagnostic tests for actor and note creation.",
+    "probe.actor.name":"Goldhair",
+    "probe.note.title":"A note",
+    "probe.note.body":"This is a dynamically localized note."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id":"demo.letters:mended","entry":"truth",
+  "nodes":[
+    {"id":"truth","action":{"type":"message_box","data":{"title":{"owner":"demo.letters","key":"quiet"},"body":{"owner":"demo.letters","key":"truth"},"choices":[{"id":"reply","text":{"owner":"demo.letters","key":"quietEnd"}}],"timeout_hours":1}},"next":"done"},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}}
+  ]
+}

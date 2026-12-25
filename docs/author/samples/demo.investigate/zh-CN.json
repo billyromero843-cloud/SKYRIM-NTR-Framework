@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "足迹调查",
+    "track": "检查泥印",
+    "trackScene": "两行脚印通往城门。",
+    "ask": "追问脚印的来历",
+    "askScene": "商队昨晚已经出城了。"
+  }
+}

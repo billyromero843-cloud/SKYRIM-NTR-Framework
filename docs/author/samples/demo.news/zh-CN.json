@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "桥头的传闻",
+    "news": "询问镇上的传闻",
+    "newsScene": "有人专程来感谢你归还信件。"
+  }
+}

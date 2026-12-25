@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "definitions": [
+    {
+      "id": "ntr.resource-probe:actor",
+      "type": "npc",
+      "template": { "plugin": "Skyrim.esm", "formId": 95500 },
+      "name": { "owner": "ntr.resource-probe", "key": "probe.actor.name" },
+      "lifetime": "persistent",
+      "recreateIfMissing": false
+    },
+    {
+      "id": "ntr.resource-probe:note",
+      "type": "note",
+      "title": { "owner": "ntr.resource-probe", "key": "probe.note.title" },
+      "body": { "owner": "ntr.resource-probe", "key": "probe.note.body" },
+      "itemTemplate": { "plugin": "Skyrim.esm", "formId": 210785 },
+      "lifetime": "persistent",
+      "recreateIfMissing": false
+    }
+  ]
+}

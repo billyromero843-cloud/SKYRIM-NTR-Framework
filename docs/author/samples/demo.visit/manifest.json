@@ -1,0 +1,73 @@
+{
+  "id": "demo.visit",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.visit",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [],
+  "story": {
+    "rules": {
+      "demo.visit:first": {
+        "meeting": {
+          "appointmentHours": [
+            1,
+            2
+          ],
+          "crossCellHours": 2,
+          "durationHours": 3,
+          "greeting": "arrival",
+          "arrival": true,
+          "departure": true,
+          "reuseActor": false
+        },
+        "requires": {
+          "not": {
+            "completed": "demo.visit:first"
+          }
+        }
+      },
+      "demo.visit:again": {
+        "meeting": {
+          "appointmentHours": [
+            1,
+            2
+          ],
+          "crossCellHours": 2,
+          "durationHours": 3,
+          "greeting": "arrival",
+          "arrival": true,
+          "departure": true,
+          "reuseActor": false
+        },
+        "fromEvent": "demo.visit:first",
+        "requires": {
+          "completed": "demo.visit:first"
+        }
+      }
+    },
+    "pools": {
+      "demo.visit:road": {
+        "events": [
+          "demo.visit:first",
+          "demo.visit:again"
+        ],
+        "requires": {
+          "stage": 1
+        },
+        "factor": 1,
+        "cooldownHours": 6,
+        "limit": 4
+      }
+    }
+  }
+}

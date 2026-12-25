@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "旧桥的秘密",
+    "search": "调查旧桥",
+    "searchScene": "你在桥下找到了失主的信。",
+    "retry": "向守卫打听",
+    "retryScene": "守卫把那封信交给了你。",
+    "choose": "处置信件",
+    "chooseScene": "你想把这封信交给谁？",
+    "chooseyes": "交还失主",
+    "chooseno": "自己留下",
+    "return": "归还",
+    "returnScene": "失主记住了你的善意。",
+    "keep": "保密",
+    "keepScene": "秘密留在你手中。"
+  }
+}

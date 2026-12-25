@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.investigate:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.investigate:track",
+      "eligibility": "demo.investigate:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.investigate:trackScene",
+      "outcomes": {
+        "done": {}
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.investigate:ask",
+      "eligibility": "demo.investigate:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.investigate:askScene",
+      "outcomes": {
+        "done": {}
+      }
+    }
+  ]
+}

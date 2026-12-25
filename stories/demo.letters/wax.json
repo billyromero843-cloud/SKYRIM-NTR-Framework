@@ -1,0 +1,7 @@
+{
+  "id":"demo.letters:wax","entry":"receipt",
+  "nodes":[
+    {"id":"receipt","action":{"type":"message_box","data":{"title":{"owner":"demo.letters","key":"rush"},"body":{"owner":"demo.letters","key":"rushEnd"},"choices":[{"id":"file","text":{"owner":"demo.letters","key":"rushAck"}}],"timeout_hours":1}},"next":"done"},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}}
+  ]
+}

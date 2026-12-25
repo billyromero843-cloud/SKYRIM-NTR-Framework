@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.mystery:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.mystery:search",
+      "eligibility": "demo.mystery:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.mystery:searchScene",
+      "outcomes": {
+        "done": {}
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.mystery:retry",
+      "eligibility": "demo.mystery:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.mystery:retryScene",
+      "outcomes": {
+        "done": {}
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.mystery:choose",
+      "eligibility": "demo.mystery:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.mystery:chooseScene",
+      "outcomes": {
+        "yes": {},
+        "no": {},
+        "later": {
+          "retryHours": 1
+        }
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.mystery:return",
+      "eligibility": "demo.mystery:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.mystery:returnScene",
+      "outcomes": {
+        "done": {}
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.mystery:keep",
+      "eligibility": "demo.mystery:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.mystery:keepScene",
+      "outcomes": {
+        "done": {}
+      }
+    }
+  ]
+}

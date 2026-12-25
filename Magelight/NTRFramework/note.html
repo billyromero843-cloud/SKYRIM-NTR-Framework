@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Note</title>
+<style>
+body{margin:0;background:#111a22;color:#edf4fa;font:24px/1.6 Segoe UI,sans-serif}
+.note{margin:12vh auto;padding:38px;max-width:860px;background:#1a2835;border:1px solid #456070;border-radius:12px}
+h1{color:#80e8df;font-size:34px}p{white-space:pre-wrap}
+button{color:#10252c;background:#80e8df;border:0;border-radius:6px;padding:10px 20px;font:inherit}
+</style>
+</head>
+<body>
+<article class="note"><h1 id="title"></h1><p id="body"></p>
+<button id="read" hidden></button> <button id="close">Close</button></article>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+let receipt;
+function setState(payload) {
+  let s;
+  try { s = typeof payload === 'string' ? JSON.parse(payload) : payload; } catch { return; }
+  if (!s || typeof s.title !== 'string' || typeof s.body !== 'string') return;
+  document.documentElement.lang = s.locale || 'en-US';
+  document.title = byId('title').textContent = s.title;
+  byId('body').textContent = s.body;
+  byId('close').textContent = s.close || 'Close';
+  receipt = typeof s.receipt === 'string' && /^read-\d+$/.test(s.receipt) ? s.receipt : null;
+  byId('read').hidden = !receipt;
+  byId('read').textContent = s.read || 'Read';
+}
+byId('close').addEventListener('click',()=>window.magelight?.send('ntrNoteAction','close'));
+byId('read').addEventListener('click',()=>{
+  if (receipt) window.magelight?.send('ntrNoteAction',receipt);
+  receipt = null;
+});
+window.magelight?.on('ntrNoteState',setState);
+</script>
+</body>
+</html>

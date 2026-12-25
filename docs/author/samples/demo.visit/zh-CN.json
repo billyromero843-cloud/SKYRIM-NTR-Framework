@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "locale": "zh-CN",
+    "schemaVersion": 1
+  },
+  "strings": {
+    "title": "旅人再访",
+    "guest": "旅人",
+    "arrival": "我带来了新的消息。",
+    "note": "旅人留下了一张地图。"
+  }
+}

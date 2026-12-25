@@ -1,0 +1,3 @@
+{"meta":{"locale":"zh-CN","schemaVersion":1},"strings":{
+    "pack.title": "角色圈测试甲",
+    "pack.description": "测试随从入圈自动触发、玩家选择和角色档案写入。","line":"【甲包】你有话想和我说吗？","title":"甲包：聊两句","question":"要确认更新这名角色的关系状态吗？","yes":"确认","no":"暂时不要","confirmed":"【甲包】回应已提交。"}}

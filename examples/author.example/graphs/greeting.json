@@ -1,0 +1,22 @@
+{
+  "id": "author.example:greeting",
+  "entry": "wait",
+  "nodes": [
+    { "id": "wait", "action": { "type": "wait_for_observation", "data": { "observation": "core:actor.cell_changed", "timeout_hours": 1 } }, "next": "bind", "on_error": "skip" },
+    { "id": "bind", "action": { "type": "bind_actor", "data": { "slot": "companion" } }, "next": "line" },
+    { "id": "line", "action": { "type": "dialogue_line", "data": { "actor_slot": "companion", "text": { "owner": "author.example", "key": "greeting.hello" } } }, "next": "ask" },
+    { "id": "ask", "action": { "type": "message_box", "data": {
+      "title": { "owner": "author.example", "key": "greeting.title" },
+      "body": { "owner": "author.example", "key": "greeting.prompt" },
+      "choices": [
+        { "id": "continue", "text": { "owner": "author.example", "key": "greeting.continue" } },
+        { "id": "leave", "text": { "owner": "author.example", "key": "greeting.leave" } }
+      ], "timeout_hours": 1
+    } }, "next": "branch", "on_error": "skip" },
+    { "id": "branch", "action": { "type": "branch", "data": { "predicate": "choice:continue", "if_true": "delay", "if_false": "skip" } } },
+    { "id": "delay", "action": { "type": "delay", "data": { "game_hours": 0.25 } }, "next": "notice" },
+    { "id": "notice", "action": { "type": "notify", "data": { "text": { "owner": "author.example", "key": "greeting.done" } } }, "next": "end" },
+    { "id": "end", "action": { "type": "end", "data": { "result": "greeted" } } },
+    { "id": "skip", "action": { "type": "end", "data": { "result": "skipped" } } }
+  ]
+}

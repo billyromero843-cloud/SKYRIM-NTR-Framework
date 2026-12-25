@@ -1,0 +1,18 @@
+{
+  "id":"ntr.scene-example:sexlab_probe", "entry":"capability",
+  "nodes":[
+    {"id":"capability","action":{"type":"branch","data":{"predicate":"capability:sexlab","if_true":"player","if_false":"fallback"}}},
+    {"id":"player","action":{"type":"bind_actor","data":{"slot":"player"}},"next":"serana","on_error":"failed"},
+    {"id":"serana","action":{"type":"bind_actor","data":{"slot":"serana","reference":"Dawnguard.esm:00002B74"}},"next":"reserve","on_error":"failed"},
+    {"id":"reserve","action":{"type":"reserve_actor","data":{"actor_slot":"serana"}},"next":"request","on_error":"failed"},
+    {"id":"request","action":{"type":"request_sex_lab_scene","data":{"scene":"ntr.scene-example:probe","actor_slots":["player","serana"],"operation_slot":"owned"}},"next":"running","on_error":"failed"},
+    {"id":"running","action":{"type":"wait_operation","data":{"operation_slot":"owned","status":"running","timeout_hours":0.5}},"next":"during","on_error":"failed"},
+    {"id":"during","action":{"type":"dialogue_line","data":{"actor_slot":"serana","target_actor_slot":"player","text":{"owner":"ntr.scene-example","key":"sexlab.during"}}},"next":"completion","on_error":"failed"},
+    {"id":"completion","action":{"type":"wait_operation","data":{"operation_slot":"owned","status":"ended","timeout_hours":2}},"next":"followup","on_error":"failed"},
+    {"id":"followup","action":{"type":"dialogue_line","data":{"actor_slot":"serana","target_actor_slot":"player","text":{"owner":"ntr.scene-example","key":"sexlab.ended"}}},"next":"done","on_error":"failed"},
+    {"id":"fallback","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"sexlab.fallback"}}},"next":"done"},
+    {"id":"failed","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"sexlab.notCompleted"}}},"next":"cancelled"},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}},
+    {"id":"cancelled","action":{"type":"end","data":{"result":"cancelled"}}}
+  ]
+}

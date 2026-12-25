@@ -1,0 +1,11 @@
+{
+  "title": {"owner": "ntr.resource-probe", "key": "pack.title"},
+  "description": {"owner": "ntr.resource-probe", "key": "pack.description"},
+  "id": "ntr.resource-probe",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "frameworkApi": ">=0.1.0, <0.2.0",
+  "defaultLocale": "en-US",
+  "resources": ["resources/probe.json"],
+  "locales": {"en-US":"locales/en-US.json", "zh-CN":"locales/zh-CN.json"}
+}

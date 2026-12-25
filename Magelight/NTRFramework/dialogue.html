@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue</title>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;pointer-events:none}
+body{color:#fff;font:clamp(16px,2.3vh,28px)/1.35 "Segoe UI","Microsoft YaHei",sans-serif}
+#subtitle{position:fixed;bottom:10vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(82vw,1000px);box-sizing:border-box;padding:8px 20px;text-align:center;text-shadow:0 2px 3px #000,0 0 5px #000;background:rgba(0,0,0,.48);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+#speaker{color:#e7d7af;font-weight:600}
+</style>
+</head>
+<body>
+<div id="subtitle" role="status" aria-live="polite" hidden><span id="speaker"></span><span id="line"></span></div>
+<script src="dialogue.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/target/
+/release/
+/diagnostics/reports/
+/SKSE/Plugins/*.dll
+*.bak
+*.log
+*.ess
+*.skse

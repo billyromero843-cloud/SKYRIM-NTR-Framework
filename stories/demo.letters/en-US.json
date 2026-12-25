@@ -1,0 +1,26 @@
+{
+  "meta":{"locale":"en-US","schemaVersion":1},
+  "strings":{
+    "title":"Letters from Whiterun",
+    "investigate":"Investigate",
+    "open":"Read a misdirected letter",
+    "letter":"{subject.name} slides a letter across the table. The seal is intact. Someone has written your name on the envelope. Inside is a single line: “Bring the ring to the Drunken Huntsman tonight. Don't let her find out.”",
+    "seal":"Evidence: a chipped hammer pressed into red wax.",
+    "ask":"Show her the seal and ask about the ring",
+    "doubt":"She traces the hammer with her nail. “Do you want to know who carved that seal, or why I recognize it?”",
+    "trust":"I trust you. I'll come back later.",
+    "press":"Tell me now.",
+    "later":"She folds the letter. “Come back in an hour. I want you to see for yourself.”",
+    "closed":"“Ask the smith, then.” She pockets the letter. A fleck of red wax remains.",
+    "return":"Keep your appointment",
+    "truth":"A little hammer taps against the table. A merchant hands her a mended ring engraved with a stranger's name. “It's for his mother. She thought it was lost on the battlefield.”",
+    "promise":"Promise: come back to hear her explanation.",
+    "met":"Promise kept.",
+    "rush":"Ending: Red Wax",
+    "rushAck":"Fold the receipt into the envelope.",
+    "quiet":"Keep the appointment: Lost and Found",
+    "detail":"The initials on the back match the smith's receipt book.",
+    "rushEnd":"Days later, a receipt arrives from the smith: one wedding ring, repaired. At last you know where it came from.",
+    "quietEnd":"You help the old woman write her reply. This time the right name goes on the envelope."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id":"ntr.relationships:intro","entry":"start","nodes":[
+    {"id":"start","action":{"type":"message_box","data":{"title":{"owner":"ntr.relationships","key":"intro"},
+      "body":{"owner":"ntr.relationships","key":"start"},"choices":[
+        {"id":"talk","text":{"owner":"ntr.relationships","key":"talk"}},
+        {"id":"wait","text":{"owner":"ntr.relationships","key":"wait"}}],"timeout_hours":1}},"next":"check","on_error":"wait"},
+    {"id":"check","action":{"type":"branch","data":{"predicate":"choice:talk","if_true":"talk","if_false":"wait"}}},
+    {"id":"talk","action":{"type":"end","data":{"result":"talk"}}},
+    {"id":"wait","action":{"type":"end","data":{"result":"wait"}}}
+  ]
+}

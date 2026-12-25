@@ -1,0 +1,11 @@
+{
+  "title": {"owner": "ntr.circle-alpha", "key": "pack.title"},
+  "description": {"owner": "ntr.circle-alpha", "key": "pack.description"},
+  "id":"ntr.circle-alpha", "version":"1.0.0", "schemaVersion":1,
+  "frameworkApi":">=0.1.0, <0.2.0", "defaultLocale":"en-US",
+  "graphs":["entry.json","response.json"], "locales":{"en-US":"en-US.json","zh-CN":"zh-CN.json"},
+  "hooks":[
+    {"id":"ntr.circle-alpha:entry","hook":"core:actor.entered","mode":"append","graph":"ntr.circle-alpha:entry","priority":20,"oncePerActor":true},
+    {"id":"ntr.circle-alpha:response","hook":"core:response.committed","mode":"observe","graph":"ntr.circle-alpha:response","oncePerActor":true}
+  ]
+}

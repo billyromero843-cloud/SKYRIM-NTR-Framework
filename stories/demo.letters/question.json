@@ -1,0 +1,17 @@
+{
+  "id":"demo.letters:question","entry":"inspect",
+  "nodes":[
+    {"id":"inspect","action":{"type":"branch","data":{"predicate":"skill:speech:45","if_true":"detail","if_false":"ask"}},"on_error":"ask"},
+    {"id":"detail","action":{"type":"notify","data":{"text":{"owner":"demo.letters","key":"detail"}}},"next":"ask","on_error":"ask"},
+    {"id":"ask","action":{"type":"message_box","data":{
+      "title":{"owner":"demo.letters","key":"ask"},"body":{"owner":"demo.letters","key":"doubt"},
+      "choices":[{"id":"trust","text":{"owner":"demo.letters","key":"trust"}},{"id":"press","text":{"owner":"demo.letters","key":"press"}}],
+      "timeout_hours":1}},"next":"choice","on_error":"cancel"},
+    {"id":"choice","action":{"type":"branch","data":{"predicate":"choice:trust","if_true":"later","if_false":"closed"}}},
+    {"id":"later","action":{"type":"notify","data":{"text":{"owner":"demo.letters","key":"later"}}},"next":"trust"},
+    {"id":"closed","action":{"type":"notify","data":{"text":{"owner":"demo.letters","key":"closed"}}},"next":"press"},
+    {"id":"trust","action":{"type":"end","data":{"result":"trust"}}},
+    {"id":"press","action":{"type":"end","data":{"result":"press"}}},
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancel"}}}
+  ]
+}

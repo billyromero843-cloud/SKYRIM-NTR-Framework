@@ -1,0 +1,13 @@
+{
+  "id":"ntr.circle-alpha:entry", "entry":"subject",
+  "nodes":[
+    {"id":"subject","action":{"type":"bind_actor","data":{"slot":"subject"}},"next":"player"},
+    {"id":"player","action":{"type":"bind_actor","data":{"slot":"player"}},"next":"line"},
+    {"id":"line","action":{"type":"dialogue_line","data":{"actor_slot":"subject","target_actor_slot":"player","text":{"owner":"ntr.circle-alpha","key":"line"}}},"next":"choice"},
+    {"id":"choice","action":{"type":"message_box","data":{"title":{"owner":"ntr.circle-alpha","key":"title"},"body":{"owner":"ntr.circle-alpha","key":"question"},"choices":[{"id":"yes","text":{"owner":"ntr.circle-alpha","key":"yes"}},{"id":"no","text":{"owner":"ntr.circle-alpha","key":"no"}}],"timeout_hours":0.5}},"next":"answer","on_error":"cancel"},
+    {"id":"answer","action":{"type":"branch","data":{"predicate":"choice:yes","if_true":"commit","if_false":"cancel"}}},
+    {"id":"commit","action":{"type":"commit_state","data":{"changes":{"profile:stage":"2","profile:marker":"alpha"}}},"next":"done"},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}},
+    {"id":"cancel","action":{"type":"end","data":{"result":"cancelled"}}}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eventPrototype",
+      "id": "author.inn:meeting",
+      "eligibility": "author.inn:eligible",
+      "initialPersonality": "author.inn:sociable",
+      "category": "social",
+      "importance": "significant",
+      "conditions": {
+        "absenceHours": 24,
+        "lastKnownLocation": "LOC_INN",
+        "need": {"id": "companionship", "min": 60}
+      },
+      "rival": {"template": "author.inn:traveller", "onUnavailable": "defer"},
+      "weight": 30,
+      "cooldownHours": 72,
+      "initiator": "either",
+      "onOccurrence": {"fact": "author.inn:met", "familiarityDelta": 5},
+      "presentation": {
+        "type": "core:read_clue",
+        "when": "subject_nearby",
+        "textPool": "author.inn:rumours",
+        "onRead": "author.inn:heard"
+      }
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "author.inn:followup",
+      "eligibility": "author.inn:eligible",
+      "category": "social",
+      "importance": "milestone",
+      "sourceEvent": "author.inn:meeting",
+      "requiresExperience": ["author.inn:heard"],
+      "oncePerSource": true,
+      "when": "subject_nearby",
+      "graph": "author.inn:conversation",
+      "outcomes": {
+        "ask": {"decision": "ask", "knowledge": "confirmed"},
+        "ignore": {"decision": "explicit_ignore", "knowledge": "unchanged"},
+        "defer": {"retryHours": 6}
+      }
+    }
+  ]
+}

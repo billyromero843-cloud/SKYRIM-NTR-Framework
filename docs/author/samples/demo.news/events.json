@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.news:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.news:news",
+      "eligibility": "demo.news:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.news:newsScene",
+      "outcomes": {
+        "done": {}
+      }
+    }
+  ]
+}

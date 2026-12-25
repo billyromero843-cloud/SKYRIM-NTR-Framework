@@ -1,0 +1,16 @@
+[package]
+name = "framework-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+
+framework-api = { path = "../framework-api" }
+serde.workspace = true
+serde_json.workspace = true
+semver = "1"
+thiserror.workspace = true

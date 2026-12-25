@@ -1,0 +1,79 @@
+{
+  "id": "demo.hello:helloScene",
+  "entry": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {
+            "owner": "demo.hello",
+            "key": "hello"
+          },
+          "body": {
+            "owner": "demo.hello",
+            "key": "helloScene"
+          },
+          "choices": [
+            {
+              "id": "yes",
+              "text": {
+                "owner": "demo.hello",
+                "key": "helloyes"
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "owner": "demo.hello",
+                "key": "hellono"
+              }
+            }
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "branch",
+      "on_error": "later"
+    },
+    {
+      "id": "branch",
+      "action": {
+        "type": "branch",
+        "data": {
+          "predicate": "choice:yes",
+          "if_true": "yes",
+          "if_false": "no"
+        }
+      }
+    },
+    {
+      "id": "yes",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "yes"
+        }
+      }
+    },
+    {
+      "id": "no",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "no"
+        }
+      }
+    },
+    {
+      "id": "later",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "later"
+        }
+      }
+    }
+  ]
+}

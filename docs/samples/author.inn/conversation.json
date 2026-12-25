@@ -1,0 +1,31 @@
+{
+  "id": "author.inn:conversation",
+  "entry": "bind",
+  "nodes": [
+    {"id": "bind", "action": {"type": "bind_actor", "data": {"slot": "subject"}}, "next": "line", "on_error": "later"},
+    {"id": "line", "action": {"type": "dialogue_line", "data": {"actor_slot": "subject", "text": {"owner": "author.inn", "key": "line"}}}, "next": "question", "on_error": "later"},
+    {
+      "id": "question",
+      "action": {
+        "type": "message_box",
+        "data": {
+          "title": {"owner": "author.inn", "key": "title"},
+          "body": {"owner": "author.inn", "key": "body"},
+          "choices": [
+            {"id": "ask", "text": {"owner": "author.inn", "key": "ask"}},
+            {"id": "ignore", "text": {"owner": "author.inn", "key": "ignore"}}
+          ],
+          "timeout_hours": 1
+        }
+      },
+      "next": "check",
+      "on_error": "later"
+    },
+    {"id": "check", "action": {"type": "branch", "data": {"predicate": "choice:ask", "if_true": "answer", "if_false": "check_ignore"}}},
+    {"id": "check_ignore", "action": {"type": "branch", "data": {"predicate": "choice:ignore", "if_true": "ignore", "if_false": "later"}}},
+    {"id": "answer", "action": {"type": "dialogue_line", "data": {"actor_slot": "subject", "text": {"owner": "author.inn", "key": "answer"}}}, "next": "asked", "on_error": "later"},
+    {"id": "asked", "action": {"type": "end", "data": {"result": "ask"}}},
+    {"id": "ignore", "action": {"type": "end", "data": {"result": "ignore"}}},
+    {"id": "later", "action": {"type": "end", "data": {"result": "defer"}}}
+  ]
+}

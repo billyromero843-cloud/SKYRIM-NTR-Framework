@@ -1,0 +1,28 @@
+{
+  "id": "demo.investigate:trackScene",
+  "entry": "show",
+  "nodes": [
+    {
+      "id": "show",
+      "action": {
+        "type": "notify",
+        "data": {
+          "text": {
+            "owner": "demo.investigate",
+            "key": "trackScene"
+          }
+        }
+      },
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "done"
+        }
+      }
+    }
+  ]
+}

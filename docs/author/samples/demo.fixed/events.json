@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.fixed:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ],
+      "references": [
+        "Skyrim.esm:0E1BA9"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.fixed:work",
+      "eligibility": "demo.fixed:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "player",
+      "graph": "demo.fixed:workScene",
+      "outcomes": {
+        "done": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "definitions": [
+    {"id":"author.example:greeting_note","type":"note","title":{"owner":"author.example","key":"greeting.title"},"body":{"owner":"author.example","key":"greeting.hello"},"lifetime":"persistent"}
+  ]
+}

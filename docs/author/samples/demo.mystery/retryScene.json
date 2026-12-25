@@ -1,0 +1,28 @@
+{
+  "id": "demo.mystery:retryScene",
+  "entry": "show",
+  "nodes": [
+    {
+      "id": "show",
+      "action": {
+        "type": "notify",
+        "data": {
+          "text": {
+            "owner": "demo.mystery",
+            "key": "retryScene"
+          }
+        }
+      },
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "action": {
+        "type": "end",
+        "data": {
+          "result": "done"
+        }
+      }
+    }
+  ]
+}

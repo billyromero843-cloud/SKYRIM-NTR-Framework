@@ -1,0 +1,23 @@
+{
+  "id":"ntr.scene-example:goldenhair_inn", "entry":"capability",
+  "nodes":[
+    {"id":"capability","action":{"type":"branch","data":{"predicate":"capability:sexlab","if_true":"anchor","if_false":"fallback"}}},
+    {"id":"anchor","action":{"type":"bind_ref","data":{"slot":"inn","reference":"Skyrim.esm:0001EB95"}},"next":"player","on_error":"wrong_place"},
+    {"id":"player","action":{"type":"bind_actor","data":{"slot":"player"}},"next":"inn_gate","on_error":"wrong_place"},
+    {"id":"inn_gate","action":{"type":"wait_until","data":{"predicate":"near:player:inn","timeout_hours":0}},"next":"serana","on_error":"wrong_place"},
+    {"id":"serana","action":{"type":"bind_actor","data":{"slot":"serana","reference":"Dawnguard.esm:00002B74"}},"next":"spawn","on_error":"wrong_place"},
+    {"id":"spawn","action":{"type":"place_resource","data":{"definition":"ntr.scene-example:goldenhair","slot":"goldenhair","target_slot":"inn"}},"next":"greeting","on_error":"failed"},
+    {"id":"greeting","action":{"type":"dialogue_line","data":{"actor_slot":"goldenhair","target_actor_slot":"serana","text":{"owner":"ntr.scene-example","key":"goldenhair.greet"}}},"next":"answer","on_error":"failed"},
+    {"id":"answer","action":{"type":"dialogue_line","data":{"actor_slot":"serana","target_actor_slot":"goldenhair","text":{"owner":"ntr.scene-example","key":"goldenhair.answer"}}},"next":"request","on_error":"failed"},
+    {"id":"request","action":{"type":"request_sex_lab_scene","data":{"scene":"ntr.scene-example:goldenhair_test","actor_slots":["goldenhair","serana"],"operation_slot":"owned"}},"next":"running","on_error":"failed"},
+    {"id":"running","action":{"type":"wait_operation","data":{"operation_slot":"owned","status":"running","timeout_hours":0.5}},"next":"during","on_error":"failed"},
+    {"id":"during","action":{"type":"dialogue_line","data":{"actor_slot":"goldenhair","target_actor_slot":"serana","text":{"owner":"ntr.scene-example","key":"goldenhair.during"}}},"next":"during_reply","on_error":"failed"},
+    {"id":"during_reply","action":{"type":"dialogue_line","data":{"actor_slot":"serana","target_actor_slot":"goldenhair","text":{"owner":"ntr.scene-example","key":"goldenhair.duringReply"}}},"next":"completion","on_error":"failed"},
+    {"id":"completion","action":{"type":"wait_operation","data":{"operation_slot":"owned","status":"ended","timeout_hours":2}},"next":"done","on_error":"failed"},
+    {"id":"fallback","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"sexlab.fallback"}}},"next":"cancelled"},
+    {"id":"wrong_place","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"goldenhair.location"}}},"next":"cancelled"},
+    {"id":"failed","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"sexlab.notCompleted"}}},"next":"cancelled"},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}},
+    {"id":"cancelled","action":{"type":"end","data":{"result":"cancelled"}}}
+  ]
+}

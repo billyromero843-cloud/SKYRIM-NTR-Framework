@@ -1,0 +1,56 @@
+{
+  "id": "demo.investigate",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.investigate",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [
+    "trackScene.json",
+    "askScene.json"
+  ],
+  "story": {
+    "rules": {
+      "demo.investigate:track": {
+        "action": "track",
+        "outcomes": {
+          "done": [
+            {
+              "key": "demo.investigate:stage",
+              "value": "tracks",
+              "scope": "actor"
+            }
+          ]
+        }
+      },
+      "demo.investigate:ask": {
+        "action": "ask",
+        "requires": {
+          "all": [
+            {
+              "state": {
+                "key": "demo.investigate:stage",
+                "value": "tracks",
+                "scope": "actor"
+              }
+            },
+            {
+              "not": {
+                "completed": "demo.investigate:ask"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

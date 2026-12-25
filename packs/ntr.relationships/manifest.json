@@ -1,0 +1,45 @@
+{
+  "id":"ntr.relationships","version":"1.2.0","schemaVersion":2,
+  "frameworkApi":"^0.3.0","defaultLocale":"zh-CN",
+  "author":"NTR Framework",
+  "title":{"owner":"ntr.relationships","key":"pack"},
+  "description":{"owner":"ntr.relationships","key":"description"},
+  "locales":{"zh-CN":"zh-CN.json","en-US":"en-US.json"},
+  "definitions":["materials.json","events.json"],
+  "graphs":["intro.json","conversation.json","investigate.json","followup.json"],
+  "story":{
+    "compatibleSaves":["1.0.0","1.0.1","1.0.2","1.1.0"],
+    "variedPersonalities":["ntr.relationships:outgoing"],
+    "testCaptions":["arrive","answerLine","sub1","sub2","subEnd"],
+    "exports":["ntr.relationships:contact","ntr.relationships:decision"],
+    "progress":["ntr.relationships:introduction","ntr.relationships:discuss","ntr.relationships:respond"],
+    "rules":{
+      "ntr.relationships:contact":{
+        "meeting":{"appointmentHours":[1,2],"crossCellHours":2,"durationHours":2,"greeting":"arrive","arrival":true,"departure":true,"reuseActor":true},
+        "reveal":{"state":{"key":"ntr.relationships:plan","value":"share"}},
+        "weights":[{"requires":{"state":{"key":"ntr.relationships:plan","value":"share"}},"factor":3}],
+        "onInterrupt":{"travelFailed":[{"key":"ntr.relationships:missed","value":"yes"}],"actorUnavailable":[{"key":"ntr.relationships:missed","value":"yes"}]},
+        "onWitness":[{"key":"ntr.relationships:seen","scope":"pair","value":"yes"}],
+        "variants":[
+          {"requires":{"all":[{"meetings":2},{"lastDecision":"intervene"}]},"texts":{"greeting":"waryArrival","answer":"waryReply","line":"waryDiscussion"}},
+          {"requires":{"all":[{"meetings":2},{"any":[{"lastDecision":"ask"},{"lastDecision":"reconcile"}]}]},"texts":{"greeting":"openArrival","answer":"openReply","line":"openDiscussion"}},
+          {"requires":{"all":[{"meetings":2},{"lastDecision":"explicit_ignore"}]},"texts":{"greeting":"quietArrival","answer":"quietReply","line":"quietDiscussion"}},
+          {"requires":{"meetings":2},"texts":{"greeting":"againArrival","answer":"againReply","line":"againDiscussion"}}
+        ]
+      },
+      "ntr.relationships:invitation":{
+        "meeting":{"appointmentHours":[1,2],"crossCellHours":2,"durationHours":2,"greeting":"arrive","arrival":true,"departure":true,"reuseActor":true},
+        "reveal":{"state":{"key":"ntr.relationships:plan","value":"share"}},
+        "variants":[
+          {"requires":{"all":[{"meetings":2},{"lastDecision":"intervene"}]},"texts":{"greeting":"waryArrival","answer":"waryReply","line":"waryDiscussion"}},
+          {"requires":{"all":[{"meetings":2},{"any":[{"lastDecision":"ask"},{"lastDecision":"reconcile"}]}]},"texts":{"greeting":"openArrival","answer":"openReply","line":"openDiscussion"}},
+          {"requires":{"all":[{"meetings":2},{"lastDecision":"explicit_ignore"}]},"texts":{"greeting":"quietArrival","answer":"quietReply","line":"quietDiscussion"}},
+          {"requires":{"meetings":2},"texts":{"greeting":"againArrival","answer":"againReply","line":"againDiscussion"}}
+        ]
+      },
+      "ntr.relationships:discuss":{"outcomes":{"ask":[{"key":"ntr.relationships:decision","value":"open"}],"stop":[{"key":"ntr.relationships:decision","value":"intervene"}],"ignore":[{"key":"ntr.relationships:decision","value":"quiet"}]}},
+      "ntr.relationships:inquire":{"action":"inquire","outcomes":{"share":[{"key":"ntr.relationships:plan","value":"share"}],"observe":[{"key":"ntr.relationships:plan","value":"observe"}]}},
+      "ntr.relationships:followup":{"action":"followup","requires":{"any":[{"known":"ntr.relationships:contact"},{"witnessed":"ntr.relationships:contact"},{"state":{"key":"ntr.relationships:missed","value":"yes"}}]},"outcomes":{"share":[{"key":"ntr.relationships:plan","value":"share"},{"key":"ntr.relationships:missed","value":"no"}],"observe":[{"key":"ntr.relationships:plan","value":"observe"}]}}
+    }
+  }
+}

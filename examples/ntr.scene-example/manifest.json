@@ -1,0 +1,13 @@
+{
+  "title": {"owner": "ntr.scene-example", "key": "pack.title"},
+  "description": {"owner": "ntr.scene-example", "key": "pack.description"},
+  "id": "ntr.scene-example",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "frameworkApi": ">=0.1.0, <0.2.0",
+  "defaultLocale": "en-US",
+  "resources": ["resources/assets.json"],
+  "graphs": ["graphs/courier.json", "graphs/serana_test.json", "graphs/sexlab_probe.json", "graphs/goldenhair_inn.json", "graphs/serana_travel.json"],
+  "locales": {"en-US":"locales/en-US.json","zh-CN":"locales/zh-CN.json"},
+  "triggers": [{"on":"core:actor.cell_changed","graph":"ntr.scene-example:courier","oncePerSave":true}]
+}

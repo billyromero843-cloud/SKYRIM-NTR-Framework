@@ -1,0 +1,25 @@
+{
+  "id": "demo.hello",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.hello",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [
+    "helloScene.json"
+  ],
+  "story": {
+    "rules": {
+      "demo.hello:hello": {}
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.hello:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "scriptedEvent",
+      "id": "demo.hello:hello",
+      "eligibility": "demo.hello:eligible",
+      "category": "social",
+      "importance": "minor",
+      "oncePerActor": true,
+      "when": "subject_nearby",
+      "graph": "demo.hello:helloScene",
+      "outcomes": {
+        "yes": {},
+        "no": {},
+        "later": {
+          "retryHours": 1
+        }
+      }
+    }
+  ]
+}

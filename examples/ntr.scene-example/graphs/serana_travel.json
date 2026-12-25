@@ -1,0 +1,14 @@
+{
+  "id": "ntr.scene-example:serana_travel",
+  "entry": "capability",
+  "nodes": [
+    {"id":"capability","action":{"type":"branch","data":{"predicate":"capability:travel","if_true":"serana","if_false":"unavailable"}}},
+    {"id":"serana","action":{"type":"bind_actor","data":{"slot":"serana","reference":"Dawnguard.esm:00002B74","allow_other_cell":true}},"next":"target","on_error":"failed"},
+    {"id":"target","action":{"type":"bind_ref","data":{"slot":"inn","reference":"Skyrim.esm:0001EB95"}},"next":"travel","on_error":"failed"},
+    {"id":"travel","action":{"type":"request_travel","data":{"actor_slot":"serana","target_slot":"inn","operation_slot":"walk","radius":240,"max_z":120,"timeout_seconds":180}},"next":"wait","on_error":"failed"},
+    {"id":"wait","action":{"type":"wait_operation","data":{"operation_slot":"walk","status":"completed","timeout_hours":24}},"next":"done","on_error":"failed"},
+    {"id":"done","action":{"type":"end","data":{"result":"travel_arrived"}}},
+    {"id":"unavailable","action":{"type":"end","data":{"result":"travel_unavailable"}}},
+    {"id":"failed","action":{"type":"end","data":{"result":"travel_failed"}}}
+  ]
+}

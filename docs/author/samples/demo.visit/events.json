@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "demo.visit:eligible",
+      "sex": "female",
+      "anyOf": [
+        "current_follower",
+        "potential_follower",
+        "manual_registration"
+      ]
+    },
+    {
+      "type": "rivalTemplate",
+      "id": "demo.visit:guest",
+      "name": {
+        "owner": "demo.visit",
+        "key": "guest"
+      },
+      "actorBases": [
+        {
+          "plugin": "Skyrim.esm",
+          "formId": 165113
+        }
+      ],
+      "match": {
+        "adult": true,
+        "sex": "male"
+      },
+      "locations": [
+        "LOC_INN",
+        "LOC_WORK"
+      ],
+      "initiative": 60,
+      "shareable": false
+    },
+    {
+      "type": "textPool",
+      "id": "demo.visit:letters",
+      "entries": [
+        {
+          "id": "map",
+          "weight": 1,
+          "text": {
+            "owner": "demo.visit",
+            "key": "note"
+          }
+        }
+      ]
+    },
+    {
+      "type": "eventPrototype",
+      "id": "demo.visit:first",
+      "eligibility": "demo.visit:eligible",
+      "category": "social",
+      "importance": "significant",
+      "conditions": {
+        "absenceHours": 3
+      },
+      "weight": 10,
+      "cooldownHours": 12,
+      "initiator": "either",
+      "onOccurrence": {
+        "fact": "demo.visit:met",
+        "familiarityDelta": 5
+      },
+      "presentation": {
+        "type": "core:read_clue",
+        "when": "subject_nearby",
+        "textPool": "demo.visit:letters",
+        "onRead": "demo.visit:read"
+      }
+    },
+    {
+      "type": "eventPrototype",
+      "id": "demo.visit:again",
+      "eligibility": "demo.visit:eligible",
+      "category": "social",
+      "importance": "significant",
+      "conditions": {
+        "absenceHours": 3
+      },
+      "weight": 10,
+      "cooldownHours": 12,
+      "initiator": "either",
+      "onOccurrence": {
+        "fact": "demo.visit:met",
+        "familiarityDelta": 5
+      },
+      "presentation": {
+        "type": "core:read_clue",
+        "when": "subject_nearby",
+        "textPool": "demo.visit:letters",
+        "onRead": "demo.visit:read"
+      }
+    }
+  ]
+}

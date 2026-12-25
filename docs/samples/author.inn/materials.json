@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "definitions": [
+    {
+      "type": "eligibility",
+      "id": "author.inn:eligible",
+      "sex": "female",
+      "anyOf": ["current_follower", "potential_follower", "spouse", "household", "manual_registration"]
+    },
+    {
+      "type": "personality",
+      "id": "author.inn:sociable",
+      "growth": {"companionship": 1.5, "novelty": 1.2},
+      "initiative": 60,
+      "caution": 40
+    },
+    {
+      "type": "rivalTemplate",
+      "id": "author.inn:traveller",
+      "name": {"owner": "author.inn", "key": "name"},
+      "actorBases": [{"plugin": "Skyrim.esm", "formId": 95500}],
+      "match": {"adult": true, "sex": "male"},
+      "locations": ["LOC_INN"],
+      "initiative": 50,
+      "shareable": true
+    },
+    {
+      "type": "textPool",
+      "id": "author.inn:rumours",
+      "entries": [
+        {"id": "desk", "weight": 2, "text": {"owner": "author.inn", "key": "desk"}},
+        {"id": "fire", "weight": 1, "text": {"owner": "author.inn", "key": "fire"}}
+      ]
+    }
+  ]
+}

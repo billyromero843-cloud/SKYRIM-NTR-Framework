@@ -1,0 +1,8 @@
+{
+  "meta": {"locale":"zh-CN","schemaVersion":1},
+  "strings": {
+    "probe.actor.name":"测试信使",
+    "probe.note.title":"一张字条",
+    "probe.note.body":"这是由框架动态本地化的字条。"
+  }
+}

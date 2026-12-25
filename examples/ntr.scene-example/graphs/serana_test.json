@@ -1,0 +1,21 @@
+{
+  "id":"ntr.scene-example:serana_test", "entry":"player",
+  "nodes":[
+    {"id":"player","action":{"type":"bind_actor","data":{"slot":"player"}},"next":"anchor"},
+    {"id":"anchor","action":{"type":"bind_ref","data":{"slot":"meeting","reference":"Dawnguard.esm:00002B74"}},"next":"serana","on_error":"cancel"},
+    {"id":"serana","action":{"type":"bind_actor","data":{"slot":"serana","reference":"Dawnguard.esm:00002B74"}},"next":"spawn","on_error":"cancel"},
+    {"id":"spawn","action":{"type":"place_resource","data":{"definition":"ntr.scene-example:courier","slot":"courier","target_slot":"meeting"}},"next":"reserve","on_error":"cancel"},
+    {"id":"reserve","action":{"type":"reserve_actor","data":{"actor_slot":"courier"}},"next":"move","on_error":"cancel"},
+    {"id":"move","action":{"type":"move_within_cell","data":{"actor_slot":"courier","target_slot":"meeting"}},"next":"line1","on_error":"cancel"},
+    {"id":"line1","action":{"type":"dialogue_line","data":{"actor_slot":"courier","target_actor_slot":"serana","text":{"owner":"ntr.scene-example","key":"invite"}}},"next":"line2","on_error":"cancel"},
+    {"id":"line2","action":{"type":"dialogue_line","data":{"actor_slot":"serana","target_actor_slot":"courier","text":{"owner":"ntr.scene-example","key":"erin"}}},"next":"box","on_error":"cancel"},
+    {"id":"box","action":{"type":"message_box","data":{"title":{"owner":"ntr.scene-example","key":"title"},"body":{"owner":"ntr.scene-example","key":"question"},"choices":[{"id":"yes","text":{"owner":"ntr.scene-example","key":"yes"}},{"id":"no","text":{"owner":"ntr.scene-example","key":"no"}}],"timeout_hours":0.5}},"next":"answer","on_error":"cancel"},
+    {"id":"answer","action":{"type":"branch","data":{"predicate":"choice:yes","if_true":"paper","if_false":"cancel"}}},
+    {"id":"paper","action":{"type":"place_resource","data":{"definition":"ntr.scene-example:note","slot":"paper","target_slot":"meeting"}},"next":"notify","on_error":"cancel"},
+    {"id":"notify","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"done"}}},"next":"release"},
+    {"id":"release","action":{"type":"release_actor","data":{"actor_slot":"courier"}},"next":"end"},
+    {"id":"end","action":{"type":"end","data":{"result":"done"}}},
+    {"id":"cancel","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"cancel"}}},"next":"cancelled"},
+    {"id":"cancelled","action":{"type":"end","data":{"result":"cancelled"}}}
+  ]
+}

@@ -1,0 +1,3 @@
+{"meta":{"locale":"en-US","schemaVersion":1},"strings":{
+    "pack.title": "Actor circle test A",
+    "pack.description": "Tests automatic follower entry, player choice and actor profile updates.","line":"[Alpha] You wanted to talk?","title":"Alpha: A quick word","question":"Confirm the relationship state update?","yes":"Confirm","no":"Not now","confirmed":"[Alpha] Response committed."}}

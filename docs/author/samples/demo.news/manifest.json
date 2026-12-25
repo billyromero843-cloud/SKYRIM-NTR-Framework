@@ -1,0 +1,44 @@
+{
+  "id": "demo.news",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.news",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [
+    "newsScene.json"
+  ],
+  "story": {
+    "rules": {
+      "demo.news:news": {
+        "action": "news",
+        "requires": {
+          "all": [
+            {
+              "completed": "demo.mystery:return"
+            },
+            {
+              "state": {
+                "key": "demo.mystery:stage",
+                "scope": "global",
+                "value": "return"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "optional": [
+      "demo.mystery"
+    ]
+  }
+}

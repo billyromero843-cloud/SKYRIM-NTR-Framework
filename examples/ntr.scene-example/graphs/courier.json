@@ -1,0 +1,19 @@
+{
+  "id": "ntr.scene-example:courier",
+  "entry": "target",
+  "nodes": [
+    {"id":"target","action":{"type":"bind_ref","data":{"slot":"destination","reference":"player"}},"next":"notice","on_error":"cancel"},
+    {"id":"notice","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"start"}}},"next":"spawn","on_error":"cancel"},
+    {"id":"spawn","action":{"type":"place_resource","data":{"definition":"ntr.scene-example:courier","slot":"courier","target_slot":"destination"}},"next":"hold","on_error":"cancel"},
+    {"id":"hold","action":{"type":"reserve_actor","data":{"actor_slot":"courier"}},"next":"move","on_error":"cancel"},
+    {"id":"move","action":{"type":"move_within_cell","data":{"actor_slot":"courier","target_slot":"destination"}},"next":"speak","on_error":"cancel"},
+    {"id":"speak","action":{"type":"dialogue_line","data":{"actor_slot":"courier","text":{"owner":"ntr.scene-example","key":"line"}}},"next":"ask","on_error":"cancel"},
+    {"id":"ask","action":{"type":"present_choices","data":{"title":{"owner":"ntr.scene-example","key":"title"},"body":{"owner":"ntr.scene-example","key":"question"},"choices":[{"id":"yes","text":{"owner":"ntr.scene-example","key":"yes"}},{"id":"no","text":{"owner":"ntr.scene-example","key":"no"}}],"timeout_hours":0.5}},"next":"answer","on_error":"cancel"},
+    {"id":"answer","action":{"type":"branch","data":{"predicate":"choice:yes","if_true":"paper","if_false":"cancel"}}},
+    {"id":"paper","action":{"type":"place_resource","data":{"definition":"ntr.scene-example:note","slot":"paper","target_slot":"destination"}},"next":"confirm","on_error":"cancel"},
+    {"id":"confirm","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"done"}}},"next":"done"},
+    {"id":"cancel","action":{"type":"notify","data":{"text":{"owner":"ntr.scene-example","key":"cancel"}}},"next":"cancelled"},
+    {"id":"cancelled","action":{"type":"end","data":{"result":"cancelled"}}},
+    {"id":"done","action":{"type":"end","data":{"result":"done"}}}
+  ]
+}

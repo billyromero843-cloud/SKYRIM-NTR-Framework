@@ -1,0 +1,10 @@
+{
+  "id": "author.example",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "frameworkApi": ">=0.1.0, <0.2.0",
+  "defaultLocale": "en-US",
+  "graphs": ["graphs/greeting.json"],
+  "resources": ["resources/scene_assets.json"],
+  "locales": { "en-US": "locales/en-US.json" }
+}

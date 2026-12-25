@@ -1,0 +1,1 @@
+{"id":"ntr.circle-beta:stage","entry":"notify","nodes":[{"id":"notify","action":{"type":"notify","data":{"text":{"owner":"ntr.circle-beta","key":"confirmed"}}},"next":"end"},{"id":"end","action":{"type":"end","data":{"result":"done"}}}]}

@@ -1,0 +1,27 @@
+{
+  "id": "demo.fixed",
+  "version": "1.0.0",
+  "schemaVersion": 2,
+  "frameworkApi": "^0.3.0",
+  "defaultLocale": "zh-CN",
+  "title": {
+    "owner": "demo.fixed",
+    "key": "title"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json"
+  },
+  "definitions": [
+    "events.json"
+  ],
+  "graphs": [
+    "workScene.json"
+  ],
+  "story": {
+    "rules": {
+      "demo.fixed:work": {
+        "action": "work"
+      }
+    }
+  }
+}

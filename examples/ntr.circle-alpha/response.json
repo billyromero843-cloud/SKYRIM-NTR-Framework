@@ -1,0 +1,1 @@
+{"id":"ntr.circle-alpha:response","entry":"notify","nodes":[{"id":"notify","action":{"type":"notify","data":{"text":{"owner":"ntr.circle-alpha","key":"confirmed"}}},"next":"end"},{"id":"end","action":{"type":"end","data":{"result":"done"}}}]}
