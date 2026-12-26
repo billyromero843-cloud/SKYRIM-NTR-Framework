@@ -6,11 +6,11 @@
 
 **[游戏动作扩展与配套工程 / New scene actions and examples](Scenes-0.5.md)**
 
-**[0.5 任务编写与编辑器 / Quests and editor](API-0.5.md)** · 0.5.0-alpha7，Skyrim SE 1.5.97，SKSE 2.0.20，兼容 API v4 的 Magelight UI。作者工具包单独分发；游戏中还需要框架安装包。普通剧情只需要 UTF-8 JSON，无需编译 DLL 或 Papyrus。
+**[0.5 任务编写与编辑器 / Quests and editor](API-0.5.md)** · 0.5.0，Steam SE 1.5.97、AE 1.6.640 或 1.6.1170，匹配的 SKSE、Address Library 及兼容 API v4 的 Magelight UI。作者工具包单独分发；游戏中还需要框架安装包。普通剧情只需要 UTF-8 JSON，无需编译 DLL 或 Papyrus。
 
 **中英双语 / Bilingual**：[开发指南 / Authoring guide](Authoring-Guide.md) · [API 0.4](API-0.4.md) · [字段速查 / Field reference](API-Reference.md) · [一键测试 / Testing](Testing.md) · [示例短篇 / Letters from Whiterun](Letters.md)
 
-Target: 0.5.0-alpha7, Skyrim SE 1.5.97, SKSE 2.0.20 and Magelight UI API v4. The author kit is separate from the game installation. Start with `quest-editor/index.html` for a standalone quest, or copy `samples/demo.hello` for a scene. Each numbered chapter includes an English section. Legacy examples keep their original API requirements.
+Target: 0.5.0, Steam SE 1.5.97 or AE 1.6.640 / 1.6.1170, matching SKSE and Address Library, Magelight UI API v4. The author kit is separate from the game installation. Start with `quest-editor/index.html` for a standalone quest, or copy `samples/demo.hello` for a scene. Each numbered chapter includes an English section. Legacy examples keep their original API requirements.
 
 [01 Quick start](01-QuickStart.md) · [02 Manifest](02-Manifest.md) · [03 Actors](03-Actors.md) · [04 Conditions](04-Conditions.md) · [05 Events](05-Events.md) · [06 Storylines](06-Storylines.md) · [07 Scenes](07-Scenes.md) · [08 Meetings](08-Meetings.md) · [09 Interactions](09-Interactions.md) · [10 Cross-pack data](10-CrossPack.md) · [11 Saves](11-Persistence.md) · [12 Debugging](12-Debugging.md)
 

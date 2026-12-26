@@ -1,8 +1,8 @@
 # 白漫城的来信 / Letters from Whiterun
 
-作者工具包内的 `stories/demo.letters` 是完整源码。发布包名 `Letters-from-Whiterun-0.4.0-alpha8.zip`。
+作者工具包内的 `stories/demo.letters` 是完整源码。发布包名 `Letters-from-Whiterun-0.5.0.zip`。
 
-The author kit includes full source under `stories/demo.letters`. The standalone MO2 archive is `Letters-from-Whiterun-0.4.0-alpha8.zip`.
+The author kit includes full source under `stories/demo.letters`. The standalone MO2 archive is `Letters-from-Whiterun-0.5.0.zip`.
 
 这是单独安装的双语短篇，以简拉萨为对象，使用 F8 主动交互、线索档案和两个互斥结局。无需 SexLab，不会替换原版任务。商人通过文字出场，不生成世界角色。任务没有原版日志标记、地图指引或配音。
 

@@ -1,6 +1,6 @@
 # 开发者工具和内容包目录 / Developer tools and pack layout
 
-**0.5.0-alpha7** · [中文](#中文) · [English](#english) · [API](API-0.5.md) · [动作 / Actions](Scenes-0.5.md) · [诊断 / Diagnostics](Testing.md)
+**0.5.0** · [中文](#中文) · [English](#english) · [API](API-0.5.md) · [动作 / Actions](Scenes-0.5.md) · [诊断 / Diagnostics](Testing.md)
 
 ## 中文
 

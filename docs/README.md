@@ -1,6 +1,6 @@
 # NTR Framework｜设计基线与源码审查
 
-**公开测试 / Public Alpha: 0.5.0-alpha7** · Skyrim SE 1.5.97 · SKSE 2.0.20 · Magelight UI API v4
+**正式版 / Release: 0.5.0** · Steam SE 1.5.97 / AE 1.6.640 / AE 1.6.1170 · Magelight UI API v4
 
 [安装、升级、卸载 / Player guide](public/README.md) · [编辑器教程](../Editor-Tutorial/README.md) · [Editor tutorial](../Editor-Tutorial/README.en.md) · [目录结构 / Pack layout](author/Pack-Layout.md)
 

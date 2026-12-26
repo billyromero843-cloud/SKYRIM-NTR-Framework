@@ -1,30 +1,36 @@
-# NTR Framework 0.5.0-alpha7 · Public Alpha
+# NTR Framework 0.5.0 · Release
 
 [中文](#中文) · [English](#english) · [中文发布介绍](Announcement.zh-CN.md) · [Release notes](Announcement.en-US.md) · [反馈 / Feedback](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/issues/new/choose)
 
 ## 中文
 
-**请用独立的 MO2 配置和测试档。** alpha7 已做离线回归，Skyrim 实机验收仍待完成。先保留一份安装前的同名 `.ess` 和 `.skse`，记录当时的模组版本及加载顺序。不要覆盖常用存档。
+**请用独立的 MO2 配置和测试档。** 先保留一份安装前的同名 `.ess` 和 `.skse`，记录当时的模组版本及加载顺序。不要覆盖常用存档。
 
 ### 选文件
 
-| 文件（版本后缀 `-0.5.0-alpha7.zip`） | 如何使用 |
+| 文件（版本后缀 `-0.5.0.zip`） | 如何使用 |
 | --- | --- |
 | `NTRFramework` | 玩家必装。含 DLL、ESP、脚本、F8 界面和《同行之后》。 |
-| `Ferry-Message` | 首次测试推荐。《渡口的口信》有两种结局，无需随从或可选适配器。 |
-| `Inn-Night`、`Letters-from-Whiterun` | 独立短篇，靠近合适的人物后从「主动交互」进入。 |
-| `Two-Lights`、`Crossroads` | 任务页示例：计时汇合、字条、选择、子场景。 |
-| `Visitor-at-the-Door`、`Keeper-of-the-Old-Bridge` | NPC 旅行与永久人物。卸载前先送别守望者。 |
-| `Three-at-Practice`、`Night-Wages`、`Rally-at-the-Pass` | 真实战斗、发放金币、双人寻路。另存后单独测试。 |
+| `NTRFramework-Quests` | 可选。十个示例一次安装，在 F8 的「内容包」中分别启用。推荐从《渡口的口信》开始，无需随从或 SexLab。 |
 | `NTRFramework-Authors` | 作者用，解压到游戏外。含离线编辑器、验证工具、双语 API 和示例。 |
 | `Editor-Tutorial/`（独立目录） | 双语图文教程、截图与工程。打开 `README.md`。可从[源码](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/tree/main/Editor-Tutorial)单独获取。 |
 
-安装时只选框架和想玩的任务 ZIP。GitHub 的 **Code → Download ZIP** 是源码。若发布渠道同时提供 `SHA256SUMS.txt`，用 `Get-FileHash .\NTRFramework-0.5.0-alpha7.zip -Algorithm SHA256` 核对下载文件。
+**合集收录**：《渡口的口信》《旅店夜话》《白漫城的来信》《北塔的两盏灯》《岔路口》《门边的访客》《旧桥的守望者》《三人的演练》《守夜人的报酬》《山口集结》。若已安装单独示例，请先在 MO2 停用相应单包，避免同一任务出现两份。
+
+GitHub 的 **Code → Download ZIP** 是源码。若发布渠道同时提供 `SHA256SUMS.txt`，用 `Get-FileHash .\NTRFramework-0.5.0.zip -Algorithm SHA256` 核对下载文件。
 
 ### 安装和第一次验证
 
-1. 目标环境：Windows x64、**Skyrim SE 1.5.97、SKSE 2.0.20**、对应 SE 的 Address Library、**Magelight UI 1.7.1+（API v4）**。此 DLL 不支持 AE 1.6.x 或 VR。SexLab 默认关闭，只有使用相关动作的路线才需要它。
-2. 退出游戏。MO2 中分别从压缩包安装 `NTRFramework` 和 `Ferry-Message`，左栏勾选这两个模组，右栏启用 `NTRFramework.esp`。普通 JSON 任务不会多出一个 ESP。
+Windows x64，Steam 版。三个版本共用一份框架 DLL。右键 `SkyrimSE.exe` → 属性 → 详细信息，按文件版本选择一行：
+
+| 游戏版本 | SKSE64 | Address Library for SKSE Plugins |
+| --- | --- | --- |
+| AE 1.6.1170 | 2.2.6 | AE · `versionlib-1-6-1170-0.bin` |
+| AE 1.6.640 | 2.2.3 | AE · `versionlib-1-6-640-0.bin` |
+| SE 1.5.97 | 2.0.20 | SE · `version-1-5-97-0.bin` |
+
+1. 安装对应的 SKSE、Address Library 和 **Magelight UI 1.7.1+（API v4）**。仅支持表中三个版本，不支持 GOG、VR 或其他运行时。从预览版升级时，请退出游戏，在 MO2 中替换整个框架包并停用 r11、r12 独立补丁，确保只有正式版 DLL 生效。SexLab 默认关闭，只有使用相关动作的路线才需要它。
+2. 退出游戏。用 MO2 分别安装 `NTRFramework-0.5.0.zip` 和 `NTRFramework-Quests-0.5.0.zip`，左栏勾选这两个模组，右栏启用 `NTRFramework.esp`。合集不增加 ESP。
 3. 在 MO2 的「数据」页检查以下路径。确保只有一套相同版本的 DLL、ESP、PEX 和 UI 生效。多套任务重名时只保留一个版本。
 
 ```text
@@ -49,7 +55,7 @@ Data/
 
 - **升级**：旧版仍启用时结束场景，等旅行、战斗和清理结束，另存后退出。保留旧模组，另装新版并停用旧版，避免合并残留文件。用同版编辑器和验证器重新导出改动过的工程。兼容既有 0.4 内容格式；旧存档迁移仍需测试。
 - **换任务版本**：已运行的 `quest` 包变更 `version` 后会暂停。在备份的测试档中对该包执行 **重置剧情**，或回到它启动前的存档。重置会清除剧情、变量、结局、历史和待办，申请回收本包永久 NPC，保留关系数据。**重置触发**仅重新开放触发机会；**清理事件**不会重置剧情。物品和伤害不会撤销。
-- **只停用一个包**：结束当前场景，在 F8 关闭该包。永久 NPC 会保留。如要卸载，先在包仍可用时使用送别选项或重置剧情，等清理完成，确认没有残留再关闭包、另存并退出，最后在 MO2 停用相应任务。
+- **只停用一个包**：结束当前场景，在 F8 关闭该包，保留 MO2 中的合集。永久 NPC 会保留。如要卸载整个合集，先在相关包仍可用时送别永久 NPC 或重置剧情，等清理完成，确认没有残留，再关闭各包、另存并退出，最后在 MO2 停用合集。
 - **移除框架或回退**：最稳妥的是恢复安装前的配置及配套存档。若需测试清理，先按上一步处理各包，关闭框架，另存并退出，再停用内容包和框架。保留其他模组仍需的依赖。若有未解析引用、无法脱战或 NPC 残留，停止沿用该测试档，恢复原模组组合与原存档对。没有验证过中途卸载后的长期存档安全性。
 
 ### 已知限制和排查
@@ -73,27 +79,33 @@ Data/
 
 ## English
 
-**Use a separate MO2 profile and a disposable save.** Alpha7 has passed offline checks. In-game verification is pending. Keep a matching pre-install `.ess` and `.skse` pair, mod versions and load order. Never overwrite your regular save.
+**Use a separate MO2 profile and a disposable save.** Keep a matching pre-install `.ess` and `.skse` pair, mod versions and load order. Never overwrite your regular save.
 
 ### Choose files
 
-| File stem (suffix `-0.5.0-alpha7.zip`) | Purpose |
+| File stem (suffix `-0.5.0.zip`) | Purpose |
 | --- | --- |
 | `NTRFramework` | Required. Includes the DLL, ESP, scripts, F8 UI and After the Journey. |
-| `Ferry-Message` | Recommended first test. Two endings, no follower or optional adapter required. |
-| `Inn-Night`, `Letters-from-Whiterun` | Standalone stories. Approach an eligible character and open **Interact**. |
-| `Two-Lights`, `Crossroads` | Quest page examples: timers, a note, choices and subscenes. |
-| `Visitor-at-the-Door`, `Keeper-of-the-Old-Bridge` | Travel and persistent characters. Dismiss the keeper before removal. |
-| `Three-at-Practice`, `Night-Wages`, `Rally-at-the-Pass` | Real combat, a gold reward and parallel travel. Test individually on a separate save. |
+| `NTRFramework-Quests` | Optional. Install ten examples together and enable them individually under **F8 → Content packs**. Start with A Message from the Ferry, which needs no follower or SexLab. |
 | `NTRFramework-Authors` | Extract outside the game. Offline editor, validator, bilingual API and examples. |
 | `Editor-Tutorial/` (separate folder) | Illustrated guides, screenshots and projects. Open `README.en.md` or [read online](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/tree/main/Editor-Tutorial). |
 
-Install only the framework and your chosen story ZIPs. GitHub **Code → Download ZIP** contains source. Where `SHA256SUMS.txt` is provided, compare the checksum with `Get-FileHash .\NTRFramework-0.5.0-alpha7.zip -Algorithm SHA256`.
+**Included quests:** A Message from the Ferry, Inn Night, Letters from Whiterun, Two Lights at North Tower, Crossroads, The Visitor at the Door, Keeper of the Old Bridge, Three at Practice, Night Wages and Rally at the Pass. Disable any standalone copies in MO2 before installing the collection.
+
+GitHub **Code → Download ZIP** contains source. Where `SHA256SUMS.txt` is provided, compare the checksum with `Get-FileHash .\NTRFramework-0.5.0.zip -Algorithm SHA256`.
 
 ### Install and try the first quest
 
-1. Use Windows x64, **Skyrim SE 1.5.97, SKSE 2.0.20**, matching SE Address Library and **Magelight UI 1.7.1+ with API v4**. This build does not support AE 1.6.x or VR. SexLab defaults to off and is needed only on routes that use it.
-2. Exit Skyrim. Install `NTRFramework` and `Ferry-Message` as two MO2 mods. Enable both on the left and `NTRFramework.esp` on the right. JSON packs add no ESP.
+Windows x64, Steam. One framework DLL covers all three builds. Check `SkyrimSE.exe` → Properties → Details → File version and choose one row:
+
+| Runtime | SKSE64 | Address Library for SKSE Plugins |
+| --- | --- | --- |
+| AE 1.6.1170 | 2.2.6 | AE · `versionlib-1-6-1170-0.bin` |
+| AE 1.6.640 | 2.2.3 | AE · `versionlib-1-6-640-0.bin` |
+| SE 1.5.97 | 2.0.20 | SE · `version-1-5-97-0.bin` |
+
+1. Install matching SKSE and Address Library files plus **Magelight UI 1.7.1+ with API v4**. GOG, VR and other runtimes are unsupported. When upgrading from a preview, exit Skyrim, replace the entire framework mod in MO2 and disable the separate r11 and r12 patches. Check that only the release DLL is active. SexLab defaults to off and is needed only on routes that use it.
+2. Exit Skyrim. Install `NTRFramework-0.5.0.zip` and `NTRFramework-Quests-0.5.0.zip` as two MO2 mods. Enable both on the left and `NTRFramework.esp` on the right. The collection adds no ESP.
 3. Check MO2’s **Data** tab against the file tree above. Only one matching set of DLL, ESP, PEX files and UI should win conflicts. The ferry manifest belongs at `SKSE/Plugins/NTRFrameworkPacks/learn.ferry/manifest.json`.
 4. Launch SKSE from MO2. On the test save, select **F8 → General → Enable framework**, then enable **A Message from the Ferry** under **Content packs**. New packs start disabled per save. Close F8 to let the world update.
 5. Out of combat on open ground, choose **Quest · A Message from the Ferry → Hear the message**. Close F8. After the messenger speaks and disappears, return to the quest page. Keeping the boat ends the story immediately. Lending it gives one reply after a simulated hour. To explore relationships, enable After the Journey and ask an eligible adult female follower about her plans under **Interact**.
@@ -102,7 +114,7 @@ Install only the framework and your chosen story ZIPs. GitHub **Code → Downloa
 
 - **Update:** finish scenes, travel, combat and cleanup with the old version active. Save separately and quit. Keep the old mod disabled and install the new version separately to avoid leftover files. Re-export edited projects with matching tools. Existing 0.4 content formats are supported. Save migration needs further testing.
 - **Changed quest version:** an existing `quest` with a different `version` pauses. Use **Restart story** for that pack on a backed-up test save or return to a save from before the quest started. Restarting clears progress, variables, endings, history and pending work, requests removal of persistent quest NPCs and retains relationship records. **Reset triggers** rearms triggers; **Clear events** preserves story progress. Inventory and damage changes persist.
-- **Disable one pack:** finish its scene and turn it off in F8. Persistent NPCs remain. For removal, dismiss them or restart the story while the pack is installed. Wait for cleanup, verify the actors are gone, disable the pack, save separately and quit. Then disable that mod in MO2.
+- **Disable one pack:** finish its scene and turn it off in F8. Leave the collection enabled in MO2. Persistent NPCs remain. Before removing the entire collection, dismiss those NPCs or restart their stories while the packs are active. Wait for cleanup, verify the actors are gone, disable the packs in F8, save separately and quit. Then disable the collection in MO2.
 - **Remove the framework or roll back:** prefer the pre-install profile and matching save pair. To test cleanup, first remove each pack’s actors as above, disable the framework, save separately, exit and disable the packs and framework in MO2. Keep dependencies used by other mods. If references remain unresolved, combat persists or actors remain, revert to the original setup and save pair. Long-term safety after mid-playthrough removal is unverified.
 
 ### Known limitations and troubleshooting

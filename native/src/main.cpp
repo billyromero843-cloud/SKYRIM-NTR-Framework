@@ -33,6 +33,28 @@
 #include "encounter.h"
 
 namespace {
+// AE reads the exported data before loading the DLL. Use an explicit list:
+// SKSE ignores compatibleVersions when the version-independent flag is set.
+constexpr auto plugin_info = [] {
+    SKSE::PluginVersionData data{};
+    data.PluginName("NTRFramework");
+    data.AuthorName("NTR Framework");
+    data.pluginVersion = 13;
+    data.UsesStructsPost629();
+    data.CompatibleVersions({ REL::Version{1, 5, 97, 0}, REL::Version{1, 6, 640, 0}, REL::Version{1, 6, 1170, 0} });
+    return data;
+}();
+
+bool supported_runtime(const SKSE::QueryInterface* skse) {
+    if (!skse || skse->IsEditor()) return false;
+    const auto runtime = skse->RuntimeVersion().pack();
+    for (auto version : plugin_info.compatibleVersions) {
+        if (!version) break;
+        if (runtime == version) return true;
+    }
+    return false;
+}
+
 using namespace MAGELIGHT_API;
 const MagelightApi4* api{};
 ModId mod{};
@@ -93,7 +115,7 @@ std::unordered_set<uint32_t> directed_gaze;
 constexpr uint32_t direction_record=0x5244544E;
 struct Direction {
     uint32_t actor,base,flags;
-    enum : uint32_t { fight=1,essential=2,idle=4,draw=8,hold=16,gaze=32 };
+    enum : uint32_t { fight=1,essential=2,idle=4,draw=8,hold=16,gaze=32,confidence=64 };
 };
 std::vector<Direction> recovery;
 bool save_direction(SKSE::SerializationInterface* serial){
@@ -107,6 +129,7 @@ bool save_direction(SKSE::SerializationInterface* serial){
         for(auto& m:Encounter::battle.group)if(m.handle.get().get()==a){
             flags|=Direction::fight;
             if(m.addedEssential)flags|=Direction::essential;
+            if(m.addedConfidence)flags|=Direction::confidence;
         }
         if(directed_idle.contains(id))flags|=Direction::idle;
         if(drawn_weapon.contains(id))flags|=Direction::draw;
@@ -124,7 +147,8 @@ void restore_direction(){
         if(flags&Direction::fight){
             const bool added=(flags&Direction::essential) && a!=RE::PlayerCharacter::GetSingleton()
                 && a->GetActorBase() && !a->GetActorBase()->IsEssential();
-            Encounter::battle.group.push_back({a->GetHandle(),added});
+            const bool adjusted=(flags&Direction::confidence) && Encounter::practiceActor(a);
+            Encounter::battle.group.push_back({a->GetHandle(),added,adjusted});
         }
         if(a->IsDynamicForm()){
             if(flags&Direction::idle)directed_idle.insert(id);
@@ -614,7 +638,7 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
                 // The first enabled save may be loaded long after plugin startup.
                 static bool announced=false;
                 if(next>=2 && !announced){
-                    Diag::write(2,"startup","NTRFramework " NTR_VERSION " Skyrim SE 1.5.97");
+                    Diag::event(2,"startup","NTRFramework " NTR_VERSION " Skyrim {} revision={}",REL::Module::get().version().string("."),plugin_info.pluginVersion);
                     announced=true;
                 }else if(next>=2 && previous<2){
                     Diag::write(2,"session","logging resumed");
@@ -680,7 +704,13 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
             actor->RemoveItem(item,count,RE::ITEM_REMOVE_REASON::kRemove,nullptr,nullptr);
             return actor->GetInventoryCounts(filter)[item]==amount-count;
         }
-        case 39: return static_cast<uint32_t>(std::max(0,player->GetGoldAmount()));
+        case 39: {
+            // Gold001 is a fixed Skyrim.esm form. The pinned CommonLib's
+            // GetGoldAmount dereferences an invalid default-object slot on SE.
+            auto* gold = RE::TESForm::LookupByID<RE::TESObjectMISC>(0x0000000F);
+            if (!gold || gold->IsDeleted()) return 0;
+            return static_cast<uint32_t>(std::max(0, player->GetItemCount(gold)));
+        }
         case 40: {
             if(!text || !detail || !SKSE::GetModCallbackEventSource()) return 0;
             const auto epoch=generation.load();
@@ -864,7 +894,7 @@ uint32_t scene_native(uint32_t cmd, uint32_t a, uint32_t b, const char* text, co
                     return 1;
                 }
                 if(cue=="draw"||cue=="sheathe"){
-                    if(cue=="draw"&&!actor->IsWeaponDrawn())drawn_weapon.insert(a);
+                    if(cue=="draw"&&!actor->AsActorState()->IsWeaponDrawn())drawn_weapon.insert(a);
                     if(cue=="sheathe")drawn_weapon.erase(a);
                     actor->DrawWeaponMagicHands(cue=="draw");
                     return 1;
@@ -1746,7 +1776,8 @@ void load(SKSE::SerializationInterface* serial) noexcept {
                 recovery.resize(size/sizeof(Direction));
                 if(serial->ReadRecordData(recovery.data(),size)!=size)return reject();
                 for(auto& d:recovery){
-                    if(!d.actor||!d.base||d.flags>63)return reject();
+                    if(!d.actor||!d.base||d.flags>127 ||
+                        ((d.flags&Direction::confidence) && !(d.flags&Direction::fight)))return reject();
                     uint32_t actor{},base{};
                     if(!serial->ResolveFormID(d.actor,actor)||!serial->ResolveFormID(d.base,base))d.actor=0;
                     else {d.actor=actor;d.base=base;}
@@ -1828,16 +1859,18 @@ void message(SKSE::MessagingInterface::Message* event) noexcept {
 }
 
 namespace TravelBridge { void diagnostic(const char* line){Diag::write(std::string_view(line).contains("activated")?2:1,"travel",line);} }
+extern "C" __declspec(dllexport) constinit const SKSE::PluginVersionData SKSEPlugin_Version = plugin_info;
+
 extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterface* skse, SKSE::PluginInfo* info) {
     if (!skse || !info) return false;
     info->infoVersion = SKSE::PluginInfo::kVersion;
-    info->name = "NTRFramework";
-    info->version = 9;
-    return !skse->IsEditor() && skse->RuntimeVersion() == REL::Version{1, 5, 97, 0};
+    info->name = plugin_info.pluginName;
+    info->version = plugin_info.pluginVersion;
+    return supported_runtime(skse);
 }
 
 extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* skse) {
-    if (!skse || skse->IsEditor() || skse->RuntimeVersion() != REL::Version{1, 5, 97, 0}) return false;
+    if (!supported_runtime(skse)) return false;
     SKSE::Init(skse);
     const auto* serial = SKSE::GetSerializationInterface();
     const auto* messaging = SKSE::GetMessagingInterface();

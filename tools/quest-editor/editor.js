@@ -556,7 +556,7 @@ function render(refresh=true){
   for(const node of refresh?[nav,list,box]:[nav,list])node.replaceChildren();
   for(const [id,cn,en] of [['lang','English','中文'],['fresh','新建','New'],['open','导入','Import'],['undo','撤销','Undo'],['check','检查','Check']])$('#'+id).textContent=t(cn,en);
   $('#undo').disabled=!stack.length;
-  el('h3',nav,'API 0.5 · alpha7');el('p',nav,pack.id+' · '+pack.version);
+  el('h3',nav,'NTR Framework · 0.5.0');el('p',nav,pack.id+' · '+pack.version);
   for(const [k,n] of Object.entries(names))btn(nav,t(...n),()=>switchTab(k),tab===k?'selected':'');
   el('p',nav,t('编辑后离开输入框即可应用。下载 JSON 保留草稿。','Changes apply on blur. Save JSON to keep a draft.'));
   const project=!!Object.keys(pack.scenes||{}).length;

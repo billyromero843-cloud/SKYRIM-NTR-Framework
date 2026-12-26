@@ -1,6 +1,6 @@
 # NTR Framework — 原生桥构建
 
-目标环境：Skyrim SE 1.5.97、SKSE 2.0.20、Magelight UI 1.7.1 或更新且兼容 API v4 的版本。C++ 负责 SKSE 和 Magelight，`framework-core` 以 Rust MSVC 静态库链接进同一个 DLL。不要同时部署早期 Rust-only 启动插件。
+同一份 DLL 面向 Steam 版 Skyrim SE 1.5.97（SKSE 2.0.20）、AE 1.6.640（2.2.3）和 AE 1.6.1170（2.2.6）。安装匹配的 Address Library（SE 用 `version-1-5-97-0.bin`，AE 用 `versionlib-1-6-640-0.bin` 或 `versionlib-1-6-1170-0.bin`）以及兼容 API v4 的 Magelight UI 1.7.1+。C++ 负责 SKSE 和 Magelight，`framework-core` 以 Rust MSVC 静态库链接进同一个 DLL。不要同时部署早期 Rust-only 启动插件。
 
 ## 构建
 
@@ -12,7 +12,9 @@ cmake --build target/native-msvc --target NTRFramework --parallel 8
 dumpbin /exports target\native-msvc\NTRFramework.dll
 ```
 
-CMake 以配置中固定的版本获取 CommonLibSSE-NG、Magelight SDK 头文件、spdlog 和 rapidcsv；Cargo 使用 `stable-x86_64-pc-windows-msvc`，不修改离线 GNU 工具链。生成物为 `target/native-msvc/NTRFramework.dll`，导出 `SKSEPlugin_Query` 和 `SKSEPlugin_Load`。
+CMake 以配置中固定的版本获取 CommonLibSSE-NG、Magelight SDK 头文件、spdlog 和 rapidcsv；Cargo 使用 `stable-x86_64-pc-windows-msvc`，不修改离线 GNU 工具链。生成物为 `target/native-msvc/NTRFramework.dll`，导出 SE 使用的 `SKSEPlugin_Query`、AE 使用的 `SKSEPlugin_Version` 数据及共同的 `SKSEPlugin_Load`。三者共用明确的版本列表；不要开启会让 SKSE 忽略该列表的版本无关标志。CommonLib 在运行时按版本加载 Address Library 和选择对象布局。
+
+关闭游戏后，在同一个 x64 开发者环境中运行 `python native/tests/skse_host.py target/native-msvc/NTRFramework.dll`。测试在临时目录中用三种版本资源、最小地址库和模拟 SKSE 接口加载实际 DLL，检查版本筛选、消息与存档回调注册。测试没有 Papyrus VM 或游戏对象。实机请分别核对 `skse64.log`、F8、存读档、拔刀收刀、旅行和清理；不要让原存档在不同运行时之间来回切换。
 
 ## MO2 验收
 

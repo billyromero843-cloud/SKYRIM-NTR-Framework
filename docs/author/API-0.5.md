@@ -1,8 +1,8 @@
 # 0.5 任务与编辑器 / Quests and editor
 
-**0.5.0-alpha7 · Skyrim SE 1.5.97 · SKSE 2.0.20 · Magelight API v4**
+**0.5.0 · Steam Skyrim / SKSE64: 1.5.97 / 2.0.20 · 1.6.640 / 2.2.3 · 1.6.1170 / 2.2.6 · Magelight API v4**
 
-[alpha4–7：战斗、分支、物品和并行流程图 / Combat, branches, inventory and parallel flowcharts](Scenes-0.5.md)
+[战斗、分支、物品和并行流程图 / Combat, branches, inventory and parallel flowcharts](Scenes-0.5.md)
 
 ## 五分钟入门 / Quick start
 
@@ -59,14 +59,14 @@ Projects store `"role":"watchman"` on the spawn step. Exported `quest.roles` use
 
 ## 永久任务 NPC / Persistent quest NPCs
 
-本教程使用 **0.5.0-alpha7 的 DLL、编辑器和 packcheck**。内容 API 仍为 `^0.5.0`。用作者包里的 `quest-editor/resident.quest.json` 继续编辑，或安装独立 `Keeper-of-the-Old-Bridge-*.zip`。在单独测试档的 F8「任务 · 旧桥的守望者」中点「请守望者现身」，关闭 F8，等对白结束。另存读回后，在同一区域点「与守望者交谈」，守望者会移动到玩家身边再说话。最后点「送别并移除守望者」，等清理完成后再存档。
+本教程使用 **0.5.0 的 DLL、编辑器和 packcheck**。内容 API 仍为 `^0.5.0`。用作者包里的 `quest-editor/resident.quest.json` 继续编辑，或安装独立 `Keeper-of-the-Old-Bridge-*.zip`。在单独测试档的 F8「任务 · 旧桥的守望者」中点「请守望者现身」，关闭 F8，等对白结束。另存读回后，在同一区域点「与守望者交谈」，守望者会移动到玩家身边再说话。最后点「送别并移除守望者」，等清理完成后再存档。
 
 1. 在一个场景中添加「生成永久任务 NPC」。填写稳定 ID、成年 NPC 模板的插件内十六进制基础 ID、双语姓名和首次生成位置。每包最多 32 名。首次执行时玩家和目标需在同一区域并有可站立的空地。
 2. 在其他场景的执行人物或参与者列表选择绑定人物或「任务 NPC · ID」。再次运行生成步骤会复用原人物，保留其当前位置。直接引用一个尚未创建、已死亡或当前不可用的人物会走失败分支。跨区寻路用「NPC 前往地点」，同区直接移动用「移动 NPC」。
 3. 这个人物属于当前存档和包，跨场景、剧情结局、清理事件及停用包保留。它使用原模板的 AI 和生死规则，不自动成为随从、无敌角色或固定站岗者。发布后保持包 ID、人物 ID 和基础模板稳定。读档无法确认归属时会隔离记录，禁止覆盖、复制或误删。
 4. 在后续规则中选「后果 → 移除永久任务 NPC」。移除会等待场景结束和占用解除；清理完成后重新执行生成步骤会产生新人物。「重置剧情」同样会移除这个包的永久人物。卸载包或框架前请先另存，移除人物，确认清理完成。仅停用不会移除。
 
-Use the **alpha7 DLL, editor and packcheck** with `^0.5.0`. Import `quest-editor/resident.quest.json` or install `Keeper-of-the-Old-Bridge-*.zip`. On a separate save, open **F8 → Quest · Keeper of the Old Bridge**, meet the keeper and close F8. After the line ends, save and reload, then speak to him in the same cell. He moves to the player before speaking. Try dismissal last and wait for cleanup before saving.
+Use the **0.5.0 DLL, editor and packcheck** with `^0.5.0`. Import `quest-editor/resident.quest.json` or install `Keeper-of-the-Old-Bridge-*.zip`. On a separate save, open **F8 → Quest · Keeper of the Old Bridge**, meet the keeper and close F8. After the line ends, save and reload, then speak to him in the same cell. He moves to the player before speaking. Try dismissal last and wait for cleanup before saving.
 
 1. Add **Spawn persistent quest NPC** once. Set a stable ID, an adult NPC base (local hexadecimal ID), localized display name and initial anchor in the player's cell with space to stand. Limit: 32 per pack.
 2. Select the bound role or **Spawned NPC · ID** in later steps or other scenes. Repeating the creation step reuses the original actor at their current position. An ordinary reference cannot create a missing actor. Use travel to approach from another cell or **Move NPC** within the cell.

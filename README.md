@@ -1,6 +1,6 @@
 # Skyrim NTR Framework
 
-**0.5.0-alpha7 · Public Alpha · Skyrim SE 1.5.97 · SKSE 2.0.20 · Content API 0.5.0**
+**0.5.0 · Release · Steam SE 1.5.97 / AE 1.6.640 / AE 1.6.1170 · Content API 0.5.0**
 
 [中文](#中文) · [English](#english) · [构建 / Build](#build) · [作者手册 / Author handbook](docs/author/README.md) · [MIT](LICENSE)
 
@@ -10,7 +10,7 @@
 | [图文教程：从零做任务](Editor-Tutorial/README.md) · [进阶：双场景与中断恢复](Editor-Tutorial/Advanced.md) | [Illustrated editor tutorial](Editor-Tutorial/README.en.md) · [Two scenes and interrupted progress](Editor-Tutorial/Advanced.en.md) |
 | [开发工具和内容包目录](docs/author/Pack-Layout.md#中文) · [游戏动作](docs/author/Scenes-0.5.md) | [Developer tools and pack layout](docs/author/Pack-Layout.md#english) · [Scene actions](docs/author/Scenes-0.5.md) |
 
-**公开测试，实机验收待完成。** 请使用独立测试档。**In-game verification is pending for alpha7.** Use a separate test save.
+**安装前请备份配套的 `.ess` 和 `.skse`，使用独立测试档。** Back up the matching `.ess` and `.skse` files and use a separate save.
 
 [报告问题 / Bug](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/issues/new?template=bug.yml) · [功能建议 / Feature](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/issues/new?template=feature.yml) · [试玩与创作感受 / Playtest and editor feedback](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/issues/new?template=feedback.yml)
 
@@ -24,7 +24,7 @@ NTR Framework 是《上古卷轴 V：天际》特别版的 NPC 关系模拟与�
 
 **本仓库提供源码。** GitHub 的 **Download ZIP** 不能直接装进 MO2。从源码安装请先完成下方的[构建与打包](#build)，再使用 `release/` 下生成的框架压缩包。
 
-1. 准备 **Skyrim SE 1.5.97**、**SKSE 2.0.20**、匹配的 **Address Library** 和 **Magelight UI 1.7.1+（兼容 API v4）**。当前构建仅面向 SE，未启用 AE 或 VR。SexLab 是可选适配，默认关闭。
+1. 按 Steam 版 `SkyrimSE.exe` 选择 SKSE：**1.5.97 → 2.0.20，1.6.640 → 2.2.3，1.6.1170 → 2.2.6**。安装匹配的 Address Library（1.5 用 SE，1.6 用 AE）和 **Magelight UI 1.7.1+（兼容 API v4）**。三个版本共用同一 DLL。SexLab 可选，默认关闭。
 2. 在独立 MO2 配置中安装框架包并启用 `NTRFramework.esp`。确保只有一个版本的框架 DLL 生效。升级前备份同名的 `.ess` 和 `.skse` 文件，首次测试另存新档。
 3. 通过 MO2 启动 SKSE，读档后按 **F8 → 常规 → 启用框架**。在 **内容包** 中开启随框架提供的《同行之后》(`ntr.relationships`)。新内容包默认关闭，设置随存档保存。
 4. 靠近符合条件的成年女性随从，例如白漫城醉猎户的简拉萨。必要时在 **关系模拟 → 手动登记** 中登记。待当前场景结束，选择 **主动交互 → 询问接下来的行程**，然后关闭 F8，让场景开始。
@@ -32,9 +32,9 @@ NTR Framework 是《上古卷轴 V：天际》特别版的 NPC 关系模拟与�
 
 ### 体验一个完整短篇
 
-**第一次测试推荐《渡口的口信》**：单独安装 `Ferry-Message-0.5.0-alpha7.zip`，启用 `learn.ferry`，关一次 F8 后进入 **任务 · 渡口的口信 → 听取口信**。在空地等信使说完话，回任务页借船或留船。借船后等一个模拟小时再看日志。无需随从、《同行之后》或 SexLab。
+**第一次测试推荐《渡口的口信》**：安装示例合集 `NTRFramework-Quests-0.5.0.zip`，启用 `learn.ferry`，关一次 F8 后进入 **任务 · 渡口的口信 → 听取口信**。在空地等信使说完话，回任务页借船或留船。借船后等一个模拟小时再看日志。无需随从、《同行之后》或 SexLab。
 
-《[旅店夜话](docs/author/Inn-Night.md)》提供信任、追问、调查和延迟结局。安装独立 `Inn-Night-*.zip`，启用后靠近合适的随从，从 **F8 → 主动交互 → 旅店夜话：陌生的气味** 开始。[任务源码](packs/ntr.inn.night/) · [批量诊断](docs/author/Testing.md)
+《[旅店夜话](docs/author/Inn-Night.md)》提供信任、追问、调查和延迟结局。在示例合集中启用《旅店夜话》，靠近合适的随从，从 **F8 → 主动交互 → 旅店夜话：陌生的气味** 开始。[任务源码](packs/ntr.inn.night/) · [批量诊断](docs/author/Testing.md)
 
 《[白漫城的来信](docs/author/Letters.md)》是独立的双语示例，无需 SexLab。新建一个 MO2 模组，将整个 [`demo.letters`](stories/demo.letters/) 目录复制到下面的位置，重启游戏并在 F8 中启用该包：
 
@@ -51,11 +51,11 @@ MyMod/
 
 ### 制作内容包
 
-双击[离线任务编辑器](tools/quest-editor/index.html)，修改《渡口的暗号》或导入[北塔的两盏灯](stories/demo.beacon/manifest.json)，可直接导出 MO2 ZIP。新任务使用 `schemaVersion: 2` 和 `frameworkApi: "^0.5.0"`。参见 [0.5 任务指南](docs/author/API-0.5.md)。该版本尚待游戏内验收。
+双击[离线任务编辑器](tools/quest-editor/index.html)，修改《渡口的暗号》或导入[北塔的两盏灯](stories/demo.beacon/manifest.json)，可直接导出 MO2 ZIP。新任务使用 `schemaVersion: 2` 和 `frameworkApi: "^0.5.0"`。参见 [0.5 任务指南](docs/author/API-0.5.md)。
 
 导入[门边的访客](tools/quest-editor/meeting.quest.json)，在「游戏动作」中编辑 NPC 寻路、等待到达、对白和可选 SexLab 场景。保存项目 JSON 供后续编辑，导出 MO2 ZIP 安装。
 
-**绑定人物和移动 NPC**：用 alpha7 框架和编辑器导入[旧桥的守望者](tools/quest-editor/resident.quest.json)。在临时或永久 NPC 的生成步骤中选「绑定人物」，再用「移动 NPC」在同区移动该人物。永久人物可以跨场景复用。重置剧情会请求移除本包生成的永久人物。卸载前请先在测试档中完成移除。
+**绑定人物和移动 NPC**：用 0.5.0 框架和编辑器导入[旧桥的守望者](tools/quest-editor/resident.quest.json)。在临时或永久 NPC 的生成步骤中选「绑定人物」，再用「移动 NPC」在同区移动该人物。永久人物可以跨场景复用。重置剧情会请求移除本包生成的永久人物。卸载前请先在测试档中完成移除。
 
 **看懂分支**：导入[岔路口](tools/quest-editor/crossroads.quest.json)，点「游戏动作 → 分支流程图」，从 `route` 跟到 `describe`。再试[战斗](tools/quest-editor/drill.quest.json)、[物品与 AI](tools/quest-editor/payday.quest.json)和[双人寻路](tools/quest-editor/rally.quest.json)。已有工程请保留 `.quest.json`，多文件运行清单不能直接导回编辑器。
 
@@ -81,7 +81,7 @@ The framework saves relationships and story progress, schedules events, directs 
 
 **This is a source repository.** GitHub's **Download ZIP** contains the source tree. To install from source, follow the [build instructions](#build) and use the framework archive generated under `release/` in Mod Organizer 2 (MO2).
 
-1. Install **Skyrim SE 1.5.97**, **SKSE 2.0.20**, the matching **Address Library** and **Magelight UI 1.7.1+ with API v4**. The build targets SE only; AE and VR are disabled. The optional SexLab adapter is off by default.
+1. Match SKSE to your Steam `SkyrimSE.exe`: **1.5.97 → 2.0.20, 1.6.640 → 2.2.3, 1.6.1170 → 2.2.6**. All three use the same plugin DLL. Install Address Library (SE for 1.5, AE for 1.6) and **Magelight UI 1.7.1+ with API v4**. The optional SexLab adapter is off by default.
 2. Install the framework archive in a separate MO2 profile. Enable `NTRFramework.esp` and keep only one version of the framework DLL active. Back up the matching `.ess` and `.skse` files before upgrading and use a new save slot for testing.
 3. Launch SKSE through MO2, load a save and open **F8 → General → Enable framework**. Under **Content packs**, enable the bundled **After the Journey** (`ntr.relationships`). New packs start disabled. Settings are saved per playthrough.
 4. Approach an eligible adult female follower, such as Jenassa at the Drunken Huntsman in Whiterun. Use **Relationships → Registration** if needed. Finish any active scene, choose **Interact → Ask about upcoming plans**, then close F8 to start the scene.
@@ -89,9 +89,9 @@ The framework saves relationships and story progress, schedules events, directs 
 
 ### Play a complete short story
 
-**First test: A Message from the Ferry.** Install `Ferry-Message-0.5.0-alpha7.zip` separately. Enable `learn.ferry`, close F8 once, then open **Quest · A Message from the Ferry → Hear the message** on open ground. Close F8 for the messenger, then go back to choose whether to lend your boat. Check the journal one simulated hour later. No follower, After the Journey or SexLab is needed.
+**First test: A Message from the Ferry.** Install the example collection `NTRFramework-Quests-0.5.0.zip`. Enable `learn.ferry`, close F8 once, then open **Quest · A Message from the Ferry → Hear the message** on open ground. Close F8 for the messenger, then go back to choose whether to lend your boat. Check the journal one simulated hour later. No follower, After the Journey or SexLab is needed.
 
-[Inn Night](docs/author/Inn-Night.md) includes trust, confrontation, investigation and delayed endings. Install `Inn-Night-*.zip` separately, enable it and approach an eligible follower. Choose **F8 → Interactions → Inn Night: An unfamiliar scent**. [Source](packs/ntr.inn.night/) · [Batch diagnostics](docs/author/Testing.md)
+[Inn Night](docs/author/Inn-Night.md) includes trust, confrontation, investigation and delayed endings. Enable Inn Night from the example collection and approach an eligible follower. Choose **F8 → Interactions → Inn Night: An unfamiliar scent**. [Source](packs/ntr.inn.night/) · [Batch diagnostics](docs/author/Testing.md)
 
 [Letters from Whiterun](docs/author/Letters.md) is a standalone bilingual example with no SexLab dependency. Create a separate MO2 mod and copy the entire [`demo.letters`](stories/demo.letters/) folder into `MyMod/SKSE/Plugins/NTRFrameworkPacks/`. Check that `demo.letters/manifest.json` is directly inside the pack folder. Restart the game and enable the pack in F8.
 
@@ -99,11 +99,11 @@ Approach Jenassa and choose **Interact → Read a misdirected letter**. Check th
 
 ### Write a content pack
 
-Open the downloaded [offline quest editor](tools/quest-editor/index.html). Edit *The Signal* or import [Two Lights at North Tower](stories/demo.beacon/manifest.json) and export an MO2 ZIP. Use `schemaVersion: 2` and `frameworkApi: "^0.5.0"` for new quests. See the [0.5 guide](docs/author/API-0.5.md). In-game verification of this alpha is pending.
+Open the downloaded [offline quest editor](tools/quest-editor/index.html). Edit *The Signal* or import [Two Lights at North Tower](stories/demo.beacon/manifest.json) and export an MO2 ZIP. Use `schemaVersion: 2` and `frameworkApi: "^0.5.0"` for new quests. See the [0.5 guide](docs/author/API-0.5.md).
 
 Import [The Visitor at the Door](tools/quest-editor/meeting.quest.json) and open **Game actions** for NPC travel, arrival checks, dialogue and optional SexLab scenes. Save the project JSON for editing and export the MO2 ZIP to install.
 
-**Bind role and Move NPC**: use the alpha7 framework and editor with [Keeper of the Old Bridge](tools/quest-editor/resident.quest.json). Bind a role in either spawn step and use **Move NPC** within the cell. Persistent actors can return in later scenes. Restarting the story requests removal of its persistent actors. Confirm cleanup on a separate save before uninstalling.
+**Bind role and Move NPC**: use the 0.5.0 framework and editor with [Keeper of the Old Bridge](tools/quest-editor/resident.quest.json). Bind a role in either spawn step and use **Move NPC** within the cell. Persistent actors can return in later scenes. Restarting the story requests removal of its persistent actors. Confirm cleanup on a separate save before uninstalling.
 
 **Explore branches**: import [Crossroads](tools/quest-editor/crossroads.quest.json), open **Game actions → Flowchart** and trace `route` into `describe`. Then try [combat](tools/quest-editor/drill.quest.json), [inventory and AI](tools/quest-editor/payday.quest.json) or [parallel travel](tools/quest-editor/rally.quest.json). Keep the editable `.quest.json` project. The editor cannot reopen compiled multi-file manifests.
 
@@ -143,9 +143,9 @@ Replace the example paths below. `-Sources` must contain `TESV_Papyrus_Flags.flg
 .\native\package.ps1
 ```
 
-输出为 `release/NTRFramework-0.5.0-alpha7.zip`。若同名文件或目录已存在，使用 `.\native\package.ps1 -Name NTRFramework-local` 指定新名称。仓库中的 `NTRFramework.esp` 定义旅行任务及别名，是打包输入。DLL、PEX 和安装压缩包在本地生成。
+输出为 `release/NTRFramework-0.5.0.zip`。若同名文件或目录已存在，使用 `.\native\package.ps1 -Name NTRFramework-local` 指定新名称。仓库中的 `NTRFramework.esp` 定义旅行任务及别名，是打包输入。DLL、PEX 和安装压缩包在本地生成。
 
-The output is `release/NTRFramework-0.5.0-alpha7.zip`. If that file or directory already exists, use `.\native\package.ps1 -Name NTRFramework-local` with an unused name. The tracked `NTRFramework.esp` defines the travel quest and aliases required for packaging. DLLs, PEX scripts and installation archives are generated locally.
+The output is `release/NTRFramework-0.5.0.zip`. If that file or directory already exists, use `.\native\package.ps1 -Name NTRFramework-local` with an unused name. The tracked `NTRFramework.esp` defines the travel quest and aliases required for packaging. DLLs, PEX scripts and installation archives are generated locally.
 
 ## Checks
 
@@ -155,9 +155,9 @@ The output is `release/NTRFramework-0.5.0-alpha7.zip`. If that file or directory
 cargo +stable-x86_64-pc-windows-msvc run --locked --target x86_64-pc-windows-msvc -p framework-core --example packcheck -- docs/author/samples --json
 ```
 
-将 `docs/author/samples` 换成 `stories`、`packs` 或自己的内容包父目录。安装 Node.js、缓存 Cargo 依赖后运行 `.\native\author-kit.ps1`，生成作者工具包和十个独立示例。图文教程及练习工程单独保存在 `Editor-Tutorial/`。
+将 `docs/author/samples` 换成 `stories`、`packs` 或自己的内容包父目录。安装 Node.js、缓存 Cargo 依赖后运行 `.\native\author-kit.ps1`，生成作者工具包、十个单独示例和已校验的 `release/NTRFramework-Quests-0.5.0.zip`。发布时只需提供这一份示例合集。请勿同时安装合集和同名单包。中英文图文教程及练习工程单独保存在 `Editor-Tutorial/`。
 
-Replace `docs/author/samples` with `stories`, `packs` or your own parent directory. With Node.js installed and Cargo dependencies cached, `.\native\author-kit.ps1` builds the standalone author kit and ten story archives. The illustrated tutorial and its projects live separately under `Editor-Tutorial/`.
+Replace `docs/author/samples` with `stories`, `packs` or your own parent directory. With Node.js installed and Cargo dependencies cached, `.\native\author-kit.ps1` builds the author kit, ten individual examples and the validated `release/NTRFramework-Quests-0.5.0.zip`. Distribute the examples as one collection. Disable matching standalone copies before installing it. The illustrated English and Chinese tutorials and projects live separately under `Editor-Tutorial/`.
 
 **离线回归 / Offline regression** · `.\Test-Framework.cmd --ci`
 

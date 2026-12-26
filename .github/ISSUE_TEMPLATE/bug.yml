@@ -26,7 +26,7 @@ body:
     attributes:
       label: 版本与环境 / Versions and setup
       description: 框架或作者包版本、任务 ID 和版本。游戏问题写 SE、SKSE、Magelight、相关模组和是否升级；编辑器问题写浏览器。 / Include framework or kit, pack ID and version, game builds, related mods and upgrade history, or browser for editor issues.
-      placeholder: "0.5.0-alpha7; learn.ferry 1.1.0; SE 1.5.97; SKSE 2.0.20; Magelight UI 1.7.1; MO2; new test save"
+      placeholder: "0.5.0; learn.ferry 1.1.0; SE 1.5.97; SKSE 2.0.20; Magelight UI 1.7.1; MO2; new test save"
     validations:
       required: true
   - type: textarea

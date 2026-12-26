@@ -1,6 +1,6 @@
 # Advanced: where should a two-part quest resume?
 
-[中文](Advanced.md) · [Back to the tutorial](README.en.md) · **0.5.0-alpha7**
+[中文](Advanced.md) · [Back to the tutorial](README.en.md) · **0.5.0**
 
 In `demo.wives.ntr` 1.1.0, imagine that the first part finished and the player skipped the second. After loading and choosing Resume, the scene must set up its actors again, bypass completed work and count a round only when the entire sequence finishes.
 
@@ -8,9 +8,9 @@ The original is a separate adult pack with themes of sexual violence. This techn
 
 ## 1. Trace a branch you can run
 
-Import *Crossroads*. Open **Game actions → Flowchart** and select `route`. Follow downward arrows for ordinary steps and gold arrows for jumps. Click a node to inspect its settings.
+Import *Crossroads*. To match the screenshot, switch the editor to **English** and set **Package → defaultLocale** to `en-US`. Open **Game actions → Flowchart** and select `route`. Follow downward arrows for ordinary steps and gold arrows for jumps. Click a node to inspect its settings.
 
-![Crossroads: the second option jumps to bank and both routes converge at report](images/branch.png)
+![Crossroads: the second option jumps to bank and both routes converge at report](images/en/branch.png)
 
 1. **Climb** sets `ridge = true` and jumps to `report`. **Follow the river** takes the gold line to `bank`, sets `ridge = false` and continues to `report`. Both call `describe` and increment `visits` once.
 2. Click **Open subscene**. A `when` continues on true and jumps on false. A false `ridge` jumps to `low` for the river line.

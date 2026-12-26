@@ -1,0 +1,39 @@
+A Message from the Ferry · Two endings and a timed reply. Start on open ground via the F8 quest page. No follower or SexLab needed.
+
+Inn Night · Evidence, delayed conversations and four ending events. Use Interact near the same eligible adult female follower. Fully playable in text; SexLab optional.
+
+Letters from Whiterun · A fixed NPC, clues and mutually exclusive endings. Approach Jenassa and use Interact to read a misdirected letter. No SexLab required.
+
+Two Lights at North Tower · Send the watchman and ferryman to investigate two leads. Timed tasks converge on a sealed letter.
+
+Crossroads · Climb the ridge or follow the river. A short example of choices, variables and subscenes.
+
+The Visitor at the Door · NPC travel and a conversation at an inn. A separate optional action needs a working SexLab setup.
+
+Keeper of the Old Bridge · Meet a persistent quest NPC. Dismiss the keeper and wait for cleanup before removing this pack.
+
+Three at Practice · Real combat with two students and an instructor. Use a separate save in a clearing away from bystanders.
+
+Night Wages · A watchman pays ten gold. This changes your inventory. Use a test save.
+
+Rally at the Pass · Bring two scouts together and decide whether to hear their report. Test parallel movement on level, open ground.
+
+渡口的口信 · 演示双结局与延迟回信。在空地从 F8 任务页启动，无需随从或 SexLab。
+
+旅店夜话 · 演示证据、延迟对话与四个结局事件。靠近同一名符合条件的成年女性随从，从主动交互进入。可全程文字，SexLab 可选。
+
+白漫城的来信 · 演示固定人物、线索与互斥结局。靠近简拉萨，从主动交互读一封寄错的信。无需 SexLab。
+
+北塔的两盏灯 · 派守夜人和渡工分头调查。两条计时任务汇合后，阅读密封的信。
+
+岔路口 · 上山还是沿河？通过短篇学习选项、变量与子场景。
+
+门边的访客 · 在旅店等候访客，体验 NPC 旅行与对话。独立的可选演出需可用的 SexLab 环境。
+
+旧桥的守望者 · 与永久任务 NPC 多次交谈。卸载前请先送别守望者并等清理完成。
+
+三人的演练 · 两名学徒与教官的真实战斗。请另存测试，在远离路人的空地启动。
+
+守夜人的报酬 · 守夜人支付十枚金币。会实际改变背包，请使用测试档。
+
+山口集结 · 两名斥候同时赶来，决定是否听取汇报。请在开阔平地测试并行移动。

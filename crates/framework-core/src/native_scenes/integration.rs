@@ -314,6 +314,7 @@ fn editor_export_combat() {
         );
         TEST_CALLS.with_borrow(|v| {
             assert_eq!(v.iter().filter(|c| c.0 == 43).count(), 1);
+            assert_eq!(v.iter().find(|c| c.0 == 43).unwrap().2, 1 | 8);
             assert!(v.iter().any(|c| c.0 == 45));
             assert_eq!(v.iter().any(|c| c.0 == 11), code == 2);
         });

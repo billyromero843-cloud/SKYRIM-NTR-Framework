@@ -78,6 +78,7 @@ test('reports separate reused run ids and quality warnings by startup',t=>{
   assert.doesNotMatch(fs.readFileSync(path.join(dir,'summary.txt'),'utf8'),/PASS/);
 });
 function temp(t){
+  fs.mkdirSync(path.join(__dirname,'../target'),{recursive:true});
   const dir=fs.mkdtempSync(path.join(__dirname,'../target/monitor-test-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return dir;

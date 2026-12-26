@@ -1,6 +1,6 @@
 # Build a branching story in the quest editor
 
-**0.5.0-alpha7** · [中文](README.md) · [Starter project](projects/ferry-start.quest.json) · [Finished project](projects/ferry-finished.quest.json) · [Advanced: trace a two-scene pack](Advanced.en.md)
+**0.5.0** · [中文](README.md) · [Starter project](projects/ferry-start.quest.json) · [Finished project](projects/ferry-finished.quest.json) · [Advanced: trace a two-scene pack](Advanced.en.md)
 
 In *A Message from the Ferry*, the player presses F8 to hear a message. A messenger appears nearby, turns to the player and speaks. The player can keep the boat and get an immediate ending, or lend it and hear back an hour later. If the messenger cannot appear, the player can retry.
 
@@ -9,9 +9,9 @@ To play first, import the **finished project** and skip to section 5. To build t
 ## 1. Open the editor
 
 1. This folder contains the guide, screenshots and five projects. Extract the separate author kit and open `quest-editor/index.html` in a browser. In a source checkout, open `tools/quest-editor/index.html`. The editor works offline. You can build this quest without compiling a DLL or Papyrus scripts.
-2. Click **English** in the header. Both guides use the same Chinese screenshots. The layout and internal IDs match the English interface. Click **Import** and select `ferry-start.quest.json` in this tutorial’s `projects/` folder. Look for `learn.ferry · 1.1.0` on the left and an empty **Rules** list. **New** loads a different sample, *The Signal*. To compare your work, open the editor in a second tab and import `ferry-finished.quest.json` there.
+2. Click **English** in the header. Click **Import** and select `ferry-start.quest.json` in this tutorial’s `projects/` folder. Look for `learn.ferry · 1.1.0` on the left and an empty **Rules** list. **New** loads a different sample, *The Signal*. To compare your work, open the editor in a second tab and import `ferry-finished.quest.json` there.
 3. Pick a page on the left, click **＋ Add** or a card in the middle, then edit its fields on the right. Press Tab or click outside an input to apply changes. Scroll the right column to see more fields. **Undo** holds 60 edits. Download JSON before refreshing, closing or switching projects. On **Source**, click **Apply JSON** before leaving the page.
-4. Open **Package**. Keep the defaults for this exercise. For your own release, set a unique `id` such as `lin.harbor`, a `version` such as `1.0.0`, `author` and `defaultLocale`. Then change `title` in **Texts**. The ID identifies the installation folder and saved quest state. Install only one version of a given ID. The header language button changes the editor interface independently.
+4. Open **Package**. To see English dialogue and names in the flowchart as shown in the screenshots, set `defaultLocale` to `en-US`. The header button only changes the editor interface. For your own release, set a unique `id` such as `lin.harbor`, a `version` such as `1.0.0`, `author` and `defaultLocale`. Then change `title` in **Texts**. The ID identifies the installation folder and saved quest state. Install only one version of a given ID.
 
 Follow one click through the editor: the player sees **Lend the boat**, the panel’s `label` points to the text key `yes`, its `action` is `lend`, and the rule listens for `action.lend`. **Only the trigger gets the `action.` prefix.** For local IDs, start with an ASCII letter and use letters, digits and underscores. After renaming an ID, check the expressions and references that use it.
 
@@ -45,7 +45,7 @@ Click **Add F8 launch button** near the top of the right column. This creates a 
 
 Open **Flowchart** and follow the four steps. Click step two to inspect the binding, then return with **Step list**.
 
-![The four steps in meet and the courier binding](images/meet.png)
+![The four steps in meet and the courier binding](images/en/meet.png)
 
 ## 4. Connect buttons, scenes and effects
 
@@ -59,7 +59,7 @@ In **Texts**, select `play1` and enter `听取口信` and `Hear the message`. Op
 | Lend the boat | `yes` | `lend` | `phase == 1` |
 | Keep the boat | `no` | `keep` | `phase == 1` |
 
-![The Lend the boat button has label yes, action lend and visibility phase == 1](images/choice.png)
+![The Lend the boat button has label yes, action lend and visibility phase == 1](images/en/choice.png)
 
 ### 4.2 Wait until the messenger finishes speaking
 
@@ -72,7 +72,7 @@ In **Texts**, select `play1` and enter `听取口信` and `Hear the message`. Op
 
 **Why three rules?** A `scene` effect queues the scene. If you also change `phase` in `action.play1`, the choices become available as soon as the button is pressed, even if the spawn fails. Changing it in `scene.meet.done` waits for the entire conversation to finish.
 
-![The completion rule sets phase to 1 and activates reply, with log and notify listed on its card](images/done.png)
+![The completion rule sets phase to 1 and activates reply, with log and notify listed on its card](images/en/done.png)
 
 ### 4.3 Add the endings
 
@@ -103,7 +103,7 @@ In **Rules**, click **＋ Add** for each row below. Replace `signal.newRule` wit
    ```
 
    Confirm `ok: true` and look for `learn.ferry` in `packs`. On errors, read `file`, `line`, `pointer` and `hint`, correct the project and export again. The author kit’s `Testing.md` has more examples.
-2. Use Skyrim SE 1.5.97, SKSE 2.0.20, the matching Address Library, Magelight UI 1.7.1+ with API v4 and the alpha7 framework. Install and enable the framework ZIP and quest ZIP as separate MO2 mods. `SKSE/` should be directly under the data root. Keep the author kit outside the game. The ferry exercise requires neither travel nor SexLab.
+2. Match Steam Skyrim to SKSE: 1.5.97 → 2.0.20, 1.6.640 → 2.2.3, 1.6.1170 → 2.2.6. Use the matching Address Library, Magelight UI 1.7.1+ with API v4 and the 0.5.0 framework. Install and enable the framework ZIP and quest ZIP as separate MO2 mods. `SKSE/` should be directly under the data root. Keep the author kit outside the game. The ferry exercise requires neither travel nor SexLab.
 3. Launch SKSE through MO2 on a separate test save. Turn on **F8 → General → Enable framework**. Under **Content packs**, enable *A Message from the Ferry*. Close F8, allow a world update and reopen **Quest · A Message from the Ferry**. Close F8 after starting a scene so the game can advance.
 4. Test in an open area. Save in a new slot before choosing so you can try both routes. Changing the package version suspends an existing quest. Back up your test save before using **Restart story** on that pack: it clears progress and removes the pack’s persistent quest NPCs.
 

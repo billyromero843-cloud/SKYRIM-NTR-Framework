@@ -2314,15 +2314,28 @@ impl SceneHost for Host<'_> {
                 .ok_or("unbound combat actor")
         };
         let target = id(&e.defender)?;
+        // A dynamic reference alone cannot distinguish a scene NPC from a
+        // persistent character or an actor created by another mod.
+        let temporary = |actor| {
+            self.resources.entries().any(|i| {
+                i.key.scope == self.scope
+                    && dynamic_id(&i.reference) == Some(actor)
+                    && matches!(&i.definition,ResourceDefinition::Npc(n) if n.lifetime == Lifetime::Scene)
+            })
+        };
         let mut ids = BTreeSet::new();
         for slot in &e.attackers {
             let actor = id(slot)?;
-            if actor==target || !ids.insert(actor) || !self.resources.entries().any(|i|i.key.scope==self.scope && dynamic_id(&i.reference)==Some(actor) && matches!(&i.definition,ResourceDefinition::Npc(n) if n.lifetime==Lifetime::Scene)){
-                return Err("attackers must be distinct temporary actors owned by this scene".into())
+            if actor == target || !ids.insert(actor) || !temporary(actor) {
+                return Err(
+                    "attackers must be distinct temporary actors owned by this scene".into(),
+                );
             }
         }
-        let flags =
-            u32::from(e.protect) | u32::from(e.count_blocked) << 1 | u32::from(e.require_all) << 2;
+        let flags = u32::from(e.protect)
+            | u32::from(e.count_blocked) << 1
+            | u32::from(e.require_all) << 2
+            | u32::from(temporary(target)) << 3;
         let list = ids.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
         if call(
             self.native,

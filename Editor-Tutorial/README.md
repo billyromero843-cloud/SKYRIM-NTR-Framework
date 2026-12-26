@@ -1,6 +1,6 @@
 # 用任务编辑器做一个有分支的故事
 
-**0.5.0-alpha7** · [English](README.en.md) · [起步工程](projects/ferry-start.quest.json) · [完成版](projects/ferry-finished.quest.json) · [进阶：从目录读懂双场景任务](Advanced.md)
+**0.5.0** · [English](README.en.md) · [起步工程](projects/ferry-start.quest.json) · [完成版](projects/ferry-finished.quest.json) · [进阶：从目录读懂双场景任务](Advanced.md)
 
 这节课做《渡口的口信》：玩家按 F8 听取口信，信使在身边出现，转身说话。对白结束后，玩家可以留下小船，立即看到结局；也可以借出小船，一小时后收到回信。信使没能出现时，玩家可以重试。
 
@@ -103,7 +103,7 @@
    ```
 
    确认 `ok: true` 且 `packs` 里有 `learn.ferry`。报错时先看 `file`、`line`、`pointer` 和 `hint`，回工程修改后重新导出。更多诊断示例见作者工具包的 `Testing.md`。
-2. 游戏端准备 Skyrim SE 1.5.97、SKSE 2.0.20、匹配的 Address Library、支持 API v4 的 Magelight UI 1.7.1+ 和 alpha7 框架。用 MO2 分别安装并勾选框架 ZIP、任务 ZIP，数据根目录下应直接看见 `SKSE/`。作者工具包放在游戏外。这个练习无需旅行或 SexLab 适配器。
+2. 游戏端按 Steam 版 Skyrim 选择 SKSE：1.5.97 → 2.0.20、1.6.640 → 2.2.3、1.6.1170 → 2.2.6。准备匹配的 Address Library、支持 API v4 的 Magelight UI 1.7.1+ 和 0.5.0 框架。用 MO2 分别安装并勾选框架 ZIP、任务 ZIP，数据根目录下应直接看见 `SKSE/`。作者工具包放在游戏外。这个练习无需旅行或 SexLab 适配器。
 3. 通过 MO2 启动 SKSE，使用独立测试档。**F8 → 常规 → 启用框架**，再到 **内容包** 启用《渡口的口信》。关闭 F8，等世界刷新后重新打开 **任务 · 渡口的口信**。每次启动场景后关掉 F8，让游戏继续运行。
 4. 在空地按下表验收。运行前另存；想测另一条线，读取选择前的独立存档。更换已运行包的版本会暂停旧任务；在测试档备份后对该包执行 **重置剧情**，这会清除它的进度并移除本包永久人物。
 

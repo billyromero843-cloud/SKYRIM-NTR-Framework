@@ -14,7 +14,9 @@ try {
     $payday="release/Night-Wages-$Version"
     $rally="release/Rally-at-the-Pass-$Version"
     $ferry="release/Ferry-Message-$Version"
-    foreach($out in $kit,$story,$beacon,$inn,$meeting,$resident,$drill,$crossroads,$payday,$rally,$ferry){
+    $collection="release/NTRFramework-Quests-$Version"
+    $examples=@($story,$beacon,$inn,$meeting,$resident,$drill,$crossroads,$payday,$rally,$ferry)
+    foreach($out in @($kit,$collection)+$examples){
         if((Test-Path $out) -or (Test-Path "$out.zip")){throw "Already exists: $out"}
     }
     cargo +stable-x86_64-pc-windows-msvc build --locked --offline --release --example packcheck -p framework-core --target x86_64-pc-windows-msvc
@@ -56,7 +58,27 @@ try {
         if($LASTEXITCODE){throw 'Editor sample validation failed'}
         Get-FileHash "$out.zip"
     }
-    foreach($out in $kit,$story,$beacon,$inn){
+    # Only collect the ten exports above. Never scan release/ for other ZIPs.
+    $target="$collection/SKSE/Plugins/NTRFrameworkPacks"
+    New-Item -ItemType Directory $target -Force | Out-Null
+    foreach($example in $examples){
+        $dirs=@(Get-ChildItem "$example/SKSE/Plugins/NTRFrameworkPacks" -Directory)
+        if($dirs.Count -ne 1){throw "Expected one quest in $example"}
+        $dir=$dirs[0]
+        $manifest=Get-Content -Raw -Encoding UTF8 "$($dir.FullName)/manifest.json" | ConvertFrom-Json
+        if($manifest.id -cne $dir.Name -or (Test-Path "$target/$($dir.Name)")){
+            throw "Mismatched or duplicate quest ID: $($dir.Name)"
+        }
+        Copy-Item -LiteralPath $dir.FullName -Destination $target -Recurse
+    }
+    $result=& $exe $target --json
+    if($LASTEXITCODE){throw "Quest collection validation failed: $result"}
+    $report=$result | ConvertFrom-Json
+    if(!$report.ok -or $report.packs.Count -ne $examples.Count -or $report.diagnostics.Count){
+        throw "Incomplete quest collection or diagnostics: $result"
+    }
+    Copy-Item 'docs/quest-examples.txt' "$collection/introduce.txt"
+    foreach($out in $kit,$story,$beacon,$inn,$collection){
         [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $out).Path,"$((Resolve-Path $out).Path).zip")
         Get-FileHash "$out.zip"
     }

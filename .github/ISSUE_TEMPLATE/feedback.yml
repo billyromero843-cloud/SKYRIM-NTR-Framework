@@ -6,7 +6,7 @@ body:
     id: tried
     attributes:
       label: 版本、任务或工具 / Version, quest or tool
-      placeholder: "0.5.0-alpha7 · Ferry-Message · Quest Editor"
+      placeholder: "0.5.0 · Ferry-Message · Quest Editor"
     validations:
       required: true
   - type: textarea

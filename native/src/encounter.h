@@ -8,7 +8,26 @@ enum Result : unsigned { None, Running, Condition, Timeout, Interrupted, Victory
 struct Member {
     RE::ActorHandle handle;
     bool addedEssential{};
+    bool addedConfidence{};
 };
+// NordMalePreset01 has Cowardly AI. Only change the individual, scene-owned
+// reference; never edit the shared TESNPC or make it hostile to bystanders.
+inline bool practiceActor(Actor* a){
+    return a && a->IsDynamicForm() && a!=RE::PlayerCharacter::GetSingleton() &&
+        a->GetBaseObject() && a->GetBaseObject()->GetFormID()==0x1750C;
+}
+constexpr auto confidence=RE::ActorValue::kConfidence;
+constexpr auto temporary=RE::ACTOR_VALUE_MODIFIER::kTemporary;
+constexpr float fearless=static_cast<float>(RE::ACTOR_CONFIDENCE::kFoolhardy);
+inline void prepare(Member& m,Actor* a){
+    auto* values=a->AsActorValueOwner();
+    if(values->GetActorValue(confidence)==0.f && a->GetActorValueModifier(temporary,confidence)==0.f){
+        values->RestoreActorValue(temporary,confidence,fearless);
+        m.addedConfidence=a->GetActorValueModifier(temporary,confidence)==fearless;
+    }
+    Diag::event(2,"battle.practice","ref={:08X} confidence={} adjusted={}",
+        a->GetFormID(),values->GetActorValue(confidence),m.addedConfidence);
+}
 struct Battle {
     std::vector<Member> group; // defender first
     unsigned hits{}, health{}, seconds{};
@@ -82,8 +101,11 @@ inline void disengage(){
 }
 inline void clear(){
     disengage();
-    for(auto& m:battle.group)if(m.addedEssential){
-        if(auto a=m.handle.get())a->GetActorRuntimeData().boolFlags.reset(Flags::kEssential);
+    for(auto& m:battle.group)if(auto a=m.handle.get()){
+        if(m.addedEssential)a->GetActorRuntimeData().boolFlags.reset(Flags::kEssential);
+        // The temporary modifier may already be gone after loading a save.
+        if(m.addedConfidence && practiceActor(a.get()) && a->GetActorValueModifier(temporary,confidence)>=fearless)
+            a->AsActorValueOwner()->RestoreActorValue(temporary,confidence,-fearless);
     }
     battle={};
 }
@@ -128,17 +150,30 @@ inline bool begin(unsigned target,unsigned flags,std::string_view list,const cha
             m.addedEssential=true;
         }
     }
-    active.store(++serial);
     auto defender=battle.group.front().handle.get();
+    if(!defender){clear();return false;}
+    const bool counterattack=(flags&8) && practiceActor(defender.get());
+    if(counterattack)prepare(battle.group.front(),defender.get());
     for(size_t i=1;i<battle.group.size();++i){
         auto attacker=battle.group[i].handle.get();
+        if(!attacker){clear();return false;}
+        if(practiceActor(attacker.get()))prepare(battle.group[i],attacker.get());
+    }
+    active.store(++serial);
+    auto engage=[&](Actor* source,Actor* opponent){
         auto args=std::unique_ptr<RE::BSScript::IFunctionArguments>(RE::MakeFunctionArguments(
-            static_cast<Actor*>(attacker.get()),static_cast<Actor*>(defender.get()),int(serial)));
+            static_cast<Actor*>(source),static_cast<Actor*>(opponent),int(serial)));
         RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
-        if(!vm->impl->DispatchStaticCall("NTRCombatBridge","Engage",args.get(),result)){
+        return vm->impl->DispatchStaticCall("NTRCombatBridge","Engage",args.get(),result);
+    };
+    for(size_t i=1;i<battle.group.size();++i){
+        auto attacker=battle.group[i].handle.get();
+        if(!attacker || !engage(attacker.get(),defender.get()) ||
+            (counterattack && i==1 && !engage(defender.get(),attacker.get()))){
             clear();return false;
         }
     }
+    Diag::event(2,"battle.start","defender={:08X} attackers={} counterattack={}",target,battle.group.size()-1,counterattack);
     return true;
 }
 inline unsigned poll(){

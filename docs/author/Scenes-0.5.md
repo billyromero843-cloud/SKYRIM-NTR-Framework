@@ -4,7 +4,7 @@
 
 Use the matching or newer framework, editor and packcheck. Keep schema 2 and `^0.5.0`. Test on a separate save.
 
-## alpha4 · 战斗和属性 / Combat and stats
+## 战斗和属性 / Combat and stats
 
 导入 `quest-editor/drill.quest.json`。在远离路人的空地通过 F8 启动。先生成教官和两名学徒，再加「战斗并按条件停战」。防守方选教官，攻击方选两名学徒。受击填 5，生命填 30，关闭「需满足全部条件」。任一达标后等全员脱战再执行下一步，可接对白或有玩家确认的可选演出。关闭适配器也要处理 `unavailable`。只有本场生成的临时 NPC 可以攻击，防守方可以是玩家、已加载的成年人物或生成角色。使用实际战斗 AI，可能招来守卫、造成伤害或改变其他游戏状态。不要在演练中存档。
 
@@ -15,7 +15,7 @@ Import `quest-editor/drill.quest.json`. Use F8 in an empty clearing. Spawn the i
 - `battle:condition` 达标继续 / continues. `victory` 攻击方全部倒下 / all attackers down; `defeat` 防守方倒下 / defender down; `timeout`, `escaped` 离开区域 / left area, `interrupted` 未开战或外部干扰 / no engagement or interference. These end the editor scene with the corresponding result. 无法确认脱战走 `failed` / disengagement failure takes the error path. 不干预对外战斗 / unrelated targets prevent forced disengagement.
 - 「等待人物属性」/ **Wait for actor stat**: `wait_until` with `stat:slot:health:ge:50` 等待生命至少 50% / wait for at least 50% health. 可用 / supports `health`, `magicka`, `stamina`, `ge` ≥, `le` ≤, 0–100, timeout in game hours.
 
-## alpha5 · 分支与子场景 / Branches and subscenes
+## 分支与子场景 / Branches and subscenes
 
 导入 `crossroads.quest.json`。先建 `describe`，再在 `route` 调用。二选一的 A 继续，B 跳到 `bank`。两路各自给 `ridge` 赋值，上山路线用「跳转」越过沿河路线，在 `report` 汇合。子场景读 `ridge` 决定对白，回到主场景后 `visits + 1`。先添加后面的「跳转标记」，再回头选择目标。`when` 条件为假时跳转。`waitExpr` 填 `!world.combat`，以游戏小时超时。`assign` 用已声明变量路径和表达式，遵守类型和 `change.ID` 规则；已执行的赋值不会因后续失败撤销。
 
@@ -25,7 +25,7 @@ Import `crossroads.quest.json`. Create `describe` before calling it in `route`. 
 
 Jumps go forward and cannot bypass spawning. Subscenes expand at export, share variables and propagate early exits to the caller. Spawn in the caller. Limit: eight levels, 128 expanded steps, no recursion. `assign` compiles to `quest_signal` and a local rule counted toward the 256-rule limit.
 
-## alpha6 · 调度与物品 / Direction and inventory
+## 调度与物品 / Direction and inventory
 
 导入 `payday.quest.json`，在空地测试：守夜人移动到玩家世界坐标偏移 (150,120) 的地面，等待、转身、说话、恢复 AI，然后发放 10 金币并检查背包。测试会实际改动存档中的物品。若中途读档或失败，先检查物品数量再决定是否重试。
 
@@ -35,7 +35,7 @@ Import `payday.quest.json` in a clearing. The guard moves to ground at world off
 - `stage`：先 `reserve_actor`。`hold` 使用临时等待包，`resume` 重新评估 AI，`draw/sheathe` 拔收武器，`wave/clap/stopIdle` 请求动画图动作，`clearLook` 清除本场注视。`sit` 使用附近 140 内可用座椅和本场临时 NPC。指令请求成功不保证动画完成，受骨架和 AI 覆盖影响。/ Reserve first. Hold and resume control the AI package, draw and sheathe control weapons, wave/clap/stopIdle request animation graph events, clearLook releases gaze. Sit requires a temporary actor and a usable chair within 140 units. Cue acceptance cannot confirm playback.
 - `inventory`：`actor_slot`、`item`（插件:基础 ID）、`mode` 为 `check/give/take`，`count` 1–1000。检查至少持有指定数量，不足走错误路径。支持杂物、药剂、材料、武器、护甲、弹药；增减拒绝战斗和已识别任务物品；不移除穿戴、收藏和带额外数据的物品。操作独立生效，后续失败不回滚。/ Check at least the given count, add or remove 1–1000 of a base item. Supports misc, potions, ingredients, weapons, armor and ammo. Transfers reject combat and identified quest entries. Removal rejects worn, favorited and customized stacks. Changes are not transactional across steps.
 
-## alpha7 · 分支流程图与并行 / Flowchart and parallel actions
+## 分支流程图与并行 / Flowchart and parallel actions
 
 导入 `quest-editor/rally.quest.json`，打开「游戏动作 → 分支流程图」。点击节点定位参数。向下箭头表示继续，金色线表示跳转。点击「连线」再选后面的标记即可修改目标。子场景按钮可直接进入，结果按钮打开或创建后续规则。编辑器保留步骤列表和撤销。条件、等待、赋值都可以展开选择器，选择字段和操作，再点「应用到这一步」。例如选择 `visits`、增加、1。「人物属性分支」条件不满足时跳转，不等待。
 
@@ -56,5 +56,5 @@ Import `quest-editor/rally.quest.json` and open **Game actions → Flowchart**. 
 - Bind and reserve 2–5 distinct NPCs. Up to two `travel` lanes target reference slots. `face/look` target actor slots. The other cues listed above take no target and use spawned NPCs in the editor. Shared radius 1–4096, vertical tolerance 1–120, timeout 1–1800 wall seconds. Submit in one update. Cues finish on acceptance; all travel requests must report `completed` within an additional 24-game-hour limit.
 - 单路失败会请求取消未完成的寻路并释放该组控制。异常走 `on_error`，编辑器默认确认提示后派发 `scene.ID.failed`。适配器不可用走 `unavailable`。`release_actor` 可提前解除注视、等待和演出控制，不删除人物。已完成的位移、伤害、物品和变量不会回滚。
 - A lane failure requests cancellation of unfinished travel and releases the group. Errors follow `on_error`; the editor sends `scene.ID.failed` after acknowledgement. Missing adapters route to `unavailable`. Use `release_actor` to end direction early without deleting the NPC. Completed movement, damage, inventory changes and variable writes persist.
-- 请用配套版本保存和读取。alpha7 读到进行中的战斗或并行等待时走错误路径，不重新开战或重新发起这组寻路。临时状态按存档中的引用和基础 ID 重新确认后尝试清理。不要在战斗期间覆盖原有存档。
-- Use matching versions for saving and loading. An alpha7 checkpoint interrupted during combat or parallel travel takes the error path without restarting the operation. Recovery checks remapped references and base IDs before attempting cleanup. Keep a separate pre-combat save.
+- 请用配套版本保存和读取。0.5.0 读到进行中的战斗或并行等待时走错误路径，不重新开战或重新发起这组寻路。临时状态按存档中的引用和基础 ID 重新确认后尝试清理。不要在战斗期间覆盖原有存档。
+- Use matching versions for saving and loading. A 0.5.0 checkpoint interrupted during combat or parallel travel takes the error path without restarting the operation. Recovery checks remapped references and base IDs before attempting cleanup. Keep a separate pre-combat save.
