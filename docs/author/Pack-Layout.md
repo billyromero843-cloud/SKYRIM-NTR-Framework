@@ -28,30 +28,30 @@ SKSE/Plugins/NTRFrameworkPacks/
 │   └── scenes/
 │       ├── actors.json
 │       └── scene_meet.json
-└── demo.wives.ntr/
+└── demo.meeting/
     ├── manifest.json
     └── scenes/
         ├── actors.json
-        ├── scene_ambush.json
-        └── scene_train.json
+        ├── scene_visit.json
+        └── scene_optional.json
 ```
 
-《渡口的口信》1.1.0 的 `meet` 等脱战、生成信使、转身、说话。`scene.meet.done` 才让两种答复出现。进阶例 `demo.wives.ntr` 1.1.0 为单独的成人剧情，下文只说明文件结构。无需安装它即可完成教程。两个工程的 `.quest.json` 都留在作者工作目录。
+《渡口的口信》1.1.0 的 `meet` 等脱战、生成信使、转身、说话。`scene.meet.done` 才让两种答复出现。《门边的访客》1.0.0 将访客登场和可选演出拆成两个场景，分别从任务页启动。两个工程的 `.quest.json` 都留在作者工作目录。
 
 ```json
 {
-  "id": "demo.wives.ntr",
-  "version": "1.1.0",
+  "id": "demo.meeting",
+  "version": "1.0.0",
   "schemaVersion": 2,
   "frameworkApi": "^0.5.0",
-  "graphs": ["scenes/scene_ambush.json", "scenes/scene_train.json"],
+  "graphs": ["scenes/scene_visit.json", "scenes/scene_optional.json"],
   "resources": ["scenes/actors.json"]
 }
 ```
 
 这是清单节选。完整清单还含 `defaultLocale`、`title`、`texts` 和 `quest`。文件路径相对 `manifest.json`。`texts` 内已有中英文时无需另建语言文件。`quest` 含人物、变量、目标、F8 面板和规则。`graphs` 指向运行节点图；`resources` 指向生成资源定义。这里 `actors.json` 的资源格式为 1，外层清单格式为 2。
 
-沿着一个按钮向下查：`start` → `action.start` → `scene: ambush` → `demo.wives.ntr:ambush` → `scene.ambush.done` 等结果规则。已有的两位人物用 `quest.roles.*.references` 锁定放置引用；临时 NPC 用 `actors.json` 里的基础模板。不要用同名路人或把基础模板填进 `references`。导出会增加绑定、等待和错误处理节点，自动生成的 `stepN` 会随步骤变化。修工程再导出，避免手改运行图后被覆盖。
+沿着一个按钮向下查：`meet` → `action.meet` → `scene: visit` → `demo.meeting:visit` → `scene.visit.done` 等结果规则。指定已有人物时用 `quest.roles.*.references` 锁定放置引用；临时 NPC 用 `actors.json` 里的基础模板。不要用同名路人或把基础模板填进 `references`。导出会增加绑定、等待和错误处理节点，自动生成的 `stepN` 会随步骤变化。修工程再导出，避免手改运行图后被覆盖。
 
 ### 出包前
 
@@ -85,11 +85,11 @@ Click **New** and export *The Signal*. Its `SKSE/Plugins/NTRFrameworkPacks/autho
 
 The file tree and JSON excerpt above compare two individual exports. `SKSE/` is at the archive root. MO2 supplies the virtual `Data/` directory. Extra `Data/`, project or ZIP layers will hide the pack. Keep editable projects outside the installation.
 
-*A Message from the Ferry* 1.1.0 waits for combat to end, spawns the messenger, turns him and plays a line in `meet`. Only `scene.meet.done` unlocks the replies. `demo.wives.ntr` 1.1.0 is a separate adult story used here as a technical example. You can complete the tutorial without it.
+*A Message from the Ferry* 1.1.0 waits for combat to end, spawns the messenger, turns him and plays a line in `meet`. Only `scene.meet.done` unlocks the replies. *The Visitor at the Door* 1.0.0 uses separate quest buttons for the visitor's arrival and an optional scene.
 
 The full manifest also contains `defaultLocale`, `title`, `texts` and `quest`. Paths are relative to `manifest.json`. Inline bilingual `texts` need no additional language files. `quest` defines roles, variables, objectives, panels and rules. `graphs` lists runtime node files; `resources` lists definitions. The actor resource file uses schema 1 inside a schema 2 pack.
 
-Trace one button: `start` → `action.start` → `scene: ambush` → `demo.wives.ntr:ambush` → result handlers such as `scene.ambush.done`. `quest.roles.*.references` identifies existing placed actors. Temporary actors use base templates from `actors.json`. Base IDs cannot identify an existing actor. Export adds binding, waiting and error nodes. Generated `stepN` names can change. Edit the source project and re-export to preserve your changes.
+Trace one button: `meet` → `action.meet` → `scene: visit` → `demo.meeting:visit` → result handlers such as `scene.visit.done`. `quest.roles.*.references` identifies existing placed actors. Temporary actors use base templates from `actors.json`. Base IDs cannot identify an existing actor. Export adds binding, waiting and error nodes. Generated `stepN` names can change. Edit the source project and re-export to preserve your changes.
 
 ### Before sharing
 

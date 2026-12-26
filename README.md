@@ -6,6 +6,8 @@
 
 | 入口 | Start here |
 | --- | --- |
+| [FOMOD 0.5.0.2 更新日志](docs/public/Changelog-0.5.0.2.md) | [FOMOD 0.5.0.2 changelog](docs/public/Changelog-0.5.0.2.md) |
+| [可选 AI 助手与 MCP · 编辑器预览版](docs/author/AI-Assistant.md) | [Optional AI assistant and MCP · Editor preview](docs/author/AI-Assistant.md#english) |
 | [发布介绍](docs/public/Announcement.zh-CN.md) · [安装、升级、卸载及已知问题](docs/public/README.md#中文) | [Release notes](docs/public/Announcement.en-US.md) · [Install, update, remove and troubleshoot](docs/public/README.md#english) |
 | [图文教程：从零做任务](Editor-Tutorial/README.md) · [进阶：双场景与中断恢复](Editor-Tutorial/Advanced.md) | [Illustrated editor tutorial](Editor-Tutorial/README.en.md) · [Two scenes and interrupted progress](Editor-Tutorial/Advanced.en.md) |
 | [开发工具和内容包目录](docs/author/Pack-Layout.md#中文) · [游戏动作](docs/author/Scenes-0.5.md) | [Developer tools and pack layout](docs/author/Pack-Layout.md#english) · [Scene actions](docs/author/Scenes-0.5.md) |
@@ -25,14 +27,14 @@ NTR Framework 是《上古卷轴 V：天际》特别版的 NPC 关系模拟与�
 **本仓库提供源码。** GitHub 的 **Download ZIP** 不能直接装进 MO2。从源码安装请先完成下方的[构建与打包](#build)，再使用 `release/` 下生成的框架压缩包。
 
 1. 按 Steam 版 `SkyrimSE.exe` 选择 SKSE：**1.5.97 → 2.0.20，1.6.640 → 2.2.3，1.6.1170 → 2.2.6**。安装匹配的 Address Library（1.5 用 SE，1.6 用 AE）和 **Magelight UI 1.7.1+（兼容 API v4）**。三个版本共用同一 DLL。SexLab 可选，默认关闭。
-2. 在独立 MO2 配置中安装框架包并启用 `NTRFramework.esp`。确保只有一个版本的框架 DLL 生效。升级前备份同名的 `.ess` 和 `.skse` 文件，首次测试另存新档。
+2. 在独立 MO2 配置中安装 `NTRFramework-FOMOD-0.5.0.2.zip` 并启用 `NTRFramework.esp`。新档默认 ESPFE；用过普通 ESP 的存档选择普通 ESP，勿中途切换。确保只有一个版本的框架 DLL 生效。升级前备份同名的 `.ess` 和 `.skse` 文件，首次测试另存新档。
 3. 通过 MO2 启动 SKSE，读档后按 **F8 → 常规 → 启用框架**。在 **内容包** 中开启随框架提供的《同行之后》(`ntr.relationships`)。新内容包默认关闭，设置随存档保存。
 4. 靠近符合条件的成年女性随从，例如白漫城醉猎户的简拉萨。必要时在 **关系模拟 → 手动登记** 中登记。待当前场景结束，选择 **主动交互 → 询问接下来的行程**，然后关闭 F8，让场景开始。
 5. 回到 **剧情档案** 查看已知线索、选择与结局。没有可用操作时，先检查内容包开关、人物资格和距离，再看 **运行总览** 是否有未结束的场景。
 
 ### 体验一个完整短篇
 
-**第一次测试推荐《渡口的口信》**：安装示例合集 `NTRFramework-Quests-0.5.0.zip`，启用 `learn.ferry`，关一次 F8 后进入 **任务 · 渡口的口信 → 听取口信**。在空地等信使说完话，回任务页借船或留船。借船后等一个模拟小时再看日志。无需随从、《同行之后》或 SexLab。
+**第一次测试推荐《渡口的口信》**：在安装器中自选该任务或安装全部示例，启用 `learn.ferry`，关一次 F8 后进入 **任务 · 渡口的口信 → 听取口信**。在空地等信使说完话，回任务页借船或留船。借船后等一个模拟小时再看日志。无需随从、《同行之后》或 SexLab。
 
 《[旅店夜话](docs/author/Inn-Night.md)》提供信任、追问、调查和延迟结局。在示例合集中启用《旅店夜话》，靠近合适的随从，从 **F8 → 主动交互 → 旅店夜话：陌生的气味** 开始。[任务源码](packs/ntr.inn.night/) · [批量诊断](docs/author/Testing.md)
 
@@ -82,14 +84,14 @@ The framework saves relationships and story progress, schedules events, directs 
 **This is a source repository.** GitHub's **Download ZIP** contains the source tree. To install from source, follow the [build instructions](#build) and use the framework archive generated under `release/` in Mod Organizer 2 (MO2).
 
 1. Match SKSE to your Steam `SkyrimSE.exe`: **1.5.97 → 2.0.20, 1.6.640 → 2.2.3, 1.6.1170 → 2.2.6**. All three use the same plugin DLL. Install Address Library (SE for 1.5, AE for 1.6) and **Magelight UI 1.7.1+ with API v4**. The optional SexLab adapter is off by default.
-2. Install the framework archive in a separate MO2 profile. Enable `NTRFramework.esp` and keep only one version of the framework DLL active. Back up the matching `.ess` and `.skse` files before upgrading and use a new save slot for testing.
+2. Install `NTRFramework-FOMOD-0.5.0.2.zip` in a separate MO2 profile. Choose ESPFE for a new game. Keep a regular ESP save on the regular ESP option throughout that playthrough. Enable `NTRFramework.esp` and keep only one DLL active. Back up the matching `.ess` and `.skse` files before upgrading and use a new save slot for testing.
 3. Launch SKSE through MO2, load a save and open **F8 → General → Enable framework**. Under **Content packs**, enable the bundled **After the Journey** (`ntr.relationships`). New packs start disabled. Settings are saved per playthrough.
 4. Approach an eligible adult female follower, such as Jenassa at the Drunken Huntsman in Whiterun. Use **Relationships → Registration** if needed. Finish any active scene, choose **Interact → Ask about upcoming plans**, then close F8 to start the scene.
 5. Open the **Story journal** to review known clues, decisions and endings. If no action appears, check that the pack is enabled and the character is eligible and nearby. Look in **Overview** for a scene still in progress.
 
 ### Play a complete short story
 
-**First test: A Message from the Ferry.** Install the example collection `NTRFramework-Quests-0.5.0.zip`. Enable `learn.ferry`, close F8 once, then open **Quest · A Message from the Ferry → Hear the message** on open ground. Close F8 for the messenger, then go back to choose whether to lend your boat. Check the journal one simulated hour later. No follower, After the Journey or SexLab is needed.
+**First test: A Message from the Ferry.** Select this quest or all ten examples in the installer. Enable `learn.ferry`, close F8 once, then open **Quest · A Message from the Ferry → Hear the message** on open ground. Close F8 for the messenger, then go back to choose whether to lend your boat. Check the journal one simulated hour later. No follower, After the Journey or SexLab is needed.
 
 [Inn Night](docs/author/Inn-Night.md) includes trust, confrontation, investigation and delayed endings. Enable Inn Night from the example collection and approach an eligible follower. Choose **F8 → Interactions → Inn Night: An unfamiliar scent**. [Source](packs/ntr.inn.night/) · [Batch diagnostics](docs/author/Testing.md)
 
@@ -155,9 +157,17 @@ The output is `release/NTRFramework-0.5.0.zip`. If that file or directory alread
 cargo +stable-x86_64-pc-windows-msvc run --locked --target x86_64-pc-windows-msvc -p framework-core --example packcheck -- docs/author/samples --json
 ```
 
-将 `docs/author/samples` 换成 `stories`、`packs` 或自己的内容包父目录。安装 Node.js、缓存 Cargo 依赖后运行 `.\native\author-kit.ps1`，生成作者工具包、十个单独示例和已校验的 `release/NTRFramework-Quests-0.5.0.zip`。发布时只需提供这一份示例合集。请勿同时安装合集和同名单包。中英文图文教程及练习工程单独保存在 `Editor-Tutorial/`。
+将 `docs/author/samples` 换成 `stories`、`packs` 或自己的内容包父目录。安装 Node.js、缓存 Cargo 依赖后运行 `.\native\author-kit.ps1`，生成作者工具包、十个单独示例和已校验的 `release/NTRFramework-Quests-0.5.0.zip`。中英文图文教程及练习工程单独保存在 `Editor-Tutorial/`。
 
-Replace `docs/author/samples` with `stories`, `packs` or your own parent directory. With Node.js installed and Cargo dependencies cached, `.\native\author-kit.ps1` builds the author kit, ten individual examples and the validated `release/NTRFramework-Quests-0.5.0.zip`. Distribute the examples as one collection. Disable matching standalone copies before installing it. The illustrated English and Chinese tutorials and projects live separately under `Editor-Tutorial/`.
+Replace `docs/author/samples` with `stories`, `packs` or your own parent directory. With Node.js installed and Cargo dependencies cached, `.\native\author-kit.ps1` builds the author kit, ten individual examples and the validated `release/NTRFramework-Quests-0.5.0.zip`. The illustrated English and Chinese tutorials and projects live separately under `Editor-Tutorial/`.
+
+**MO2 FOMOD · Python 3.9+**：先按默认名称构建框架、作者包和任务合集，再执行以下命令。根目录 ESP 已标 ESL；安装器提供同名的旧版普通 ESP。发布整合包前请检查许可、构建路径及个人信息。
+Build all three archives with their default names first. The tracked plugin is ESL-flagged. The installer also offers the original regular ESP. Check licenses, build paths and private metadata before distributing the combined ZIP.
+
+```powershell
+python native/fomod.py
+python native/tests/fomod.py release/NTRFramework-FOMOD-0.5.0.2.zip
+```
 
 **离线回归 / Offline regression** · `.\Test-Framework.cmd --ci`
 

@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NTR Framework · Quest Editor</title>
+<link rel="stylesheet" href="ai-panel.css">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--line:#35434d;--ink:#e7e7df;--muted:#9eafb8;--gold:#efc98a;--sky:#97d8c9}
@@ -67,10 +68,12 @@ p,small{color:var(--muted)}.danger{color:#ffc1ab}
 @media(max-width:940px){main{grid-template-columns:1fr}nav button{display:inline-block;width:auto}nav,aside,article{padding:12px}article{max-height:40vh;overflow:auto}}
 </style>
 <header><strong>◇ NTR · Quest Editor</strong>
-<button id="lang">English</button><button id="fresh"></button><button id="open"></button>
+<button id="lang">English</button><button id="ai-toggle" aria-controls="ai" aria-expanded="false">✦ AI 助手</button><button id="fresh"></button><button id="open"></button>
 <input hidden type="file" id="file" accept=".json">
 <button id="undo"></button><button id="check"></button><button id="save">JSON ↓</button><button id="zip" class="primary">MO2 ZIP ↓</button></header>
 <div id="status" role="status"></div>
 <main><nav></nav><article></article><aside></aside></main>
+<section id="ai" hidden aria-label="AI"></section>
 <script src="actions.js"></script><script src="model.js"></script><script src="editor.js"></script>
+<script src="assistant.js"></script><script src="provider.js"></script><script src="ai-panel.js"></script>
 </html>

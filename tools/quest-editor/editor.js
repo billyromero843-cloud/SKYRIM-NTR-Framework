@@ -552,6 +552,7 @@ function card(parent,k,i){
   }else el('div',b,typeof v==='string'?v:JSON.stringify(v));
 }
 function render(refresh=true){
+  window.dispatchEvent(new Event('quest-render'));
   const nav=$('nav'),list=$('article'),box=$('aside');
   for(const node of refresh?[nav,list,box]:[nav,list])node.replaceChildren();
   for(const [id,cn,en] of [['lang','English','中文'],['fresh','新建','New'],['open','导入','Import'],['undo','撤销','Undo'],['check','检查','Check']])$('#'+id).textContent=t(cn,en);
@@ -574,7 +575,7 @@ function render(refresh=true){
   }
   if(tab==='source'){
     const f=el('textarea',list,QuestModel.serialize(pack));f.rows=30;
-    btn(box,t('应用源码','Apply JSON'),()=>edit(()=>pack=QuestModel.load(f.value)),'primary');
+    btn(box,t('应用源码','Apply JSON'),()=>edit(()=>{const project=QuestModel.load(f.value);window.dispatchEvent(new Event('quest-switch'));pack=project}),'primary');
     el('p',box,t('请先应用再切换页面或导出。','Apply before switching tabs or exporting.'));return;
   }
   btn(bar,t('＋ 新增','＋ Add'),()=>edit(add),'primary');
@@ -604,16 +605,16 @@ $('#check').onclick=()=>attempt(()=>{
   message(errors.length?errors.join(' · '):t('基础引用检查通过。表达式和类型请用 packcheck 验证。','Basic references OK. Use packcheck for expression and type checks.'),!!errors.length);
 });
 $('#lang').onclick=()=>{zh=!zh;render()};
-$('#fresh').onclick=()=>edit(()=>{pack=QuestModel.sample();tab='meta';selected=0});
+$('#fresh').onclick=()=>edit(()=>{window.dispatchEvent(new Event('quest-switch'));pack=QuestModel.sample();tab='meta';selected=0});
 $('#open').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
   if(file.size>1048576)return message('1 MiB',true);
   const raw=await file.text();
-  attempt(()=>edit(()=>{pack=QuestModel.load(raw);tab='rules';selected=0}));
+  attempt(()=>edit(()=>{const project=QuestModel.load(raw);window.dispatchEvent(new Event('quest-switch'));pack=project;tab='rules';selected=0}));
 };
-$('#undo').onclick=()=>{if(stack.length){pack=stack.pop();dirty=true;render()}};
+$('#undo').onclick=()=>{if(stack.length){window.dispatchEvent(new Event('quest-undo'));pack=stack.pop();dirty=true;render()}};
 $('#save').onclick=()=>attempt(()=>{
   const json=QuestModel.serialize(pack);
   if(new TextEncoder().encode(json).length>1048576)throw Error('1 MiB');

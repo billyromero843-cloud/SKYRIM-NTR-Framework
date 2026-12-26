@@ -1,5 +1,7 @@
 # NTR Framework 内容包作者手册 / Author handbook · API 0.5.0
 
+**[可选 AI 助手与 MCP / Optional AI assistant and MCP](AI-Assistant.md)** · 安装 Node.js 22+ 后运行 `quest-editor/Start-AI.cmd`。也可在离线页面手动交换提示词和 JSON。/ With Node.js 22+, run `quest-editor/Start-AI.cmd`. The offline page also supports manual prompt and JSON exchange.
+
 **[开发工具、目录结构与示例 / Tools, layout and examples](Pack-Layout.md)** · [独立图文教程](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/blob/main/Editor-Tutorial/README.md) · [Illustrated tutorial](https://github.com/billyromero843-cloud/SKYRIM-NTR-Framework/blob/main/Editor-Tutorial/README.en.md)
 
 解压到游戏外，双击 `quest-editor/index.html`，无需联网。图文教程和练习工程单独提供。/ Extract outside the game and open `quest-editor/index.html` offline. Tutorial projects and screenshots are distributed separately.
